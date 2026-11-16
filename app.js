@@ -668,7 +668,7 @@ function foodLogHTML() {
   const k = todayKey(), r = day(k), tot = dayTotals(k), meals = r.meals || [], T = AI.targets, dr = store.draft;
   let h = `<section class="card">
     <div class="row-between"><b>أكل النهارده</b><span class="muted small">دهون ${r0(tot.fat)} جم • نشويات ${r0(tot.carbs)} جم</span></div>
-    <div class="nut-row"><span>السعرات</span><span><b>${r0(tot.kcal)}</b> / ${T.kcalMin}–${T.kcalMax}</span></div>${bar(tot.kcal, T.kcalMin, T.kcalMax)}
+    <div class="nut-row"><span>السعرات</span><span><b>${r0(tot.kcal)}</b> / ${T.kcal}</span></div>${bar(tot.kcal, T.kcalMin, T.kcalMax)}
     <div class="nut-row"><span>البروتين</span><span><b>${r0(tot.protein)}</b> / ${T.protMin}–${T.protMax} جم</span></div>${bar(tot.protein, T.protMin, T.protMax)}
   </section>`;
   if (dr) {
