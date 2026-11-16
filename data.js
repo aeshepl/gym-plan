@@ -392,6 +392,8 @@ const FOOD = {
   targets: [
     { k: "السعرات", v: "1900", u: "سعر/يوم" },
     { k: "البروتين", v: "160–180", u: "جم/يوم" },
+    { k: "الدهون", v: "95–115", u: "جم/يوم" },
+    { k: "الكارب", v: "50–80", u: "جم/يوم • من الخضار" },
     { k: "المية", v: "3–3.5", u: "لتر/يوم" },
     { k: "الأكل", v: "9", u: "بالليل • وجبة واحدة" }
   ],
@@ -445,7 +447,7 @@ const FOOD = {
 // ============ حساب الأكل بالـAI ============
 const AI = {
   defaultModel: "gpt-6-sol",
-  targets: { kcal: 1900, kcalMin: 1850, kcalMax: 1950, protMin: 160, protMax: 180 },
+  targets: { kcal: 1900, kcalMin: 1850, kcalMax: 1950, protMin: 160, protMax: 180, fatMin: 95, fatMax: 115, carbMin: 50, carbMax: 80 },
   coffee: { name: "قهوة باللبن (مج)", grams: 250, kcal: 125, protein: 7, fat: 6.5, carbs: 10 }
 };
 

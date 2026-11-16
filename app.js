@@ -535,7 +535,7 @@ const MEAL_SCHEMA = {
   }
 };
 const MEAL_SYSTEM = `You estimate the nutrition of one meal for a 25-year-old Egyptian man (77 kg) who is losing fat while keeping muscle and recovering from a shoulder injury.
-He eats one meal a day (OMAD) around 9 pm, low-carb, Egyptian home cooking: whole roasted or grilled chicken, beef, fish, eggs, salads, cooked vegetables, cooked with butter, ghee (samna) or olive oil; sometimes cashews or macadamia. Daily targets: ${AI.targets.kcalMin}-${AI.targets.kcalMax} kcal and ${AI.targets.protMin}-${AI.targets.protMax} g protein, carbs kept low.
+He eats one meal a day (OMAD) around 9 pm, low-carb, Egyptian home cooking: whole roasted or grilled chicken, beef, fish, eggs, salads, cooked vegetables, cooked with butter, ghee (samna) or olive oil; sometimes cashews or macadamia. Daily targets: ${AI.targets.kcalMin}-${AI.targets.kcalMax} kcal and ${AI.targets.protMin}-${AI.targets.protMax} g protein, ${AI.targets.fatMin}-${AI.targets.fatMax} g fat, ${AI.targets.carbMin}-${AI.targets.carbMax} g carbs (mostly from vegetables).
 
 For every food in the photo and/or the note:
 - Estimate the edible cooked weight in grams (no bones), then kcal, protein, fat and carbs for that weight.
@@ -667,9 +667,11 @@ const CONF = { low: "تقدير تقريبي", medium: "دقة متوسطة", hi
 function foodLogHTML() {
   const k = todayKey(), r = day(k), tot = dayTotals(k), meals = r.meals || [], T = AI.targets, dr = store.draft;
   let h = `<section class="card">
-    <div class="row-between"><b>أكل النهارده</b><span class="muted small">دهون ${r0(tot.fat)} جم • نشويات ${r0(tot.carbs)} جم</span></div>
+    <b>أكل النهارده</b>
     <div class="nut-row"><span>السعرات</span><span><b>${r0(tot.kcal)}</b> / ${T.kcal}</span></div>${bar(tot.kcal, T.kcalMin, T.kcalMax)}
     <div class="nut-row"><span>البروتين</span><span><b>${r0(tot.protein)}</b> / ${T.protMin}–${T.protMax} جم</span></div>${bar(tot.protein, T.protMin, T.protMax)}
+    <div class="nut-row"><span>الدهون</span><span><b>${r0(tot.fat)}</b> / ${T.fatMin}–${T.fatMax} جم</span></div>${bar(tot.fat, T.fatMin, T.fatMax)}
+    <div class="nut-row"><span>الكارب</span><span><b>${r0(tot.carbs)}</b> / ${T.carbMin}–${T.carbMax} جم</span></div>${bar(tot.carbs, T.carbMin, T.carbMax)}
   </section>`;
   if (dr) {
     const dt = mealTotals(dr.items);
