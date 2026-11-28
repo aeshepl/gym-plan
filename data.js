@@ -164,6 +164,73 @@ const EX = {
     cues: ["ركبتك مثنية سنة، وانزل بوسطك لورا وضهرك مفرود", "الدمبل ماشي لازق في رجلك لحد نص السمانة تقريبًا", "اطلع بعصر الجلوتس"],
     safe: "ابدأ بوزن متوسط، لأن الدمبل المدلدل بيشد الكتف. شيله من الأرض بركبك مش بضهرك"
   },
+  // ---- برنامج جيمياوي (المرحلة 3) ----
+  "incline-db-press": {
+    en: "Incline Dumbbell Press", ar: "صدر عالي دمبل", video: "incline-db-press",
+    cues: ["البنش مايل 30° تقريبًا", "انزل ببطء في 2–3 ثواني لحد أعلى صدرك", "ادفع لفوق من غير ما تخبط الدمبلز في بعض"]
+  },
+  "chest-fly": {
+    en: "Chest Flies Machine", ar: "فراشة صدر ماكينة", video: "chest-fly",
+    cues: ["الكرسي على ارتفاع يخلي المقابض في مستوى صدرك", "اقفل قدام صدرك واعصر ثانية", "ارجع ببطء"]
+  },
+  "flat-db-press": {
+    en: "Flat Dumbbell Press", ar: "صدر مستوي دمبل", video: "flat-db-press",
+    cues: ["لوحي الكتف مضمومين ولازقين في البنش", "انزل ببطء لحد مستوى صدرك", "ادفع لفوق وفوق صدرك بالظبط"]
+  },
+  "incline-machine-press": {
+    en: "Incline Chest Press (Machine)", ar: "صدر عالي ماكينة", video: "incline-machine-press",
+    cues: ["الكرسي على ارتفاع يخلي المقابض في مستوى أعلى صدرك", "ادفع لقدام ولفوق شوية", "ارجع ببطء"]
+  },
+  "low-cable-fly": {
+    en: "Low-to-High Cable Fly", ar: "فراشة كابل من تحت", video: "low-cable-fly",
+    cues: ["البكرة تحت خالص، وميلة بسيطة لقدام", "اجمع إيديك قدام صدرك وإنت طالع لفوق", "إيدك تحت مستوى الكتف طول الوقت"],
+    safe: "بديل آمن للفراشة: دراعك مش بيتفتح على الجنب في مستوى الكتف. في الرجوع إيدك متعديش خط جسمك لورا"
+  },
+  "db-shoulder-press": {
+    en: "Dumbbell Shoulder Press", ar: "ضغط كتف دمبل", video: "db-shoulder-press",
+    cues: ["اقعد على بنش بضهر مفرود", "ادفع لفوق من غير ما تقفل الكوع", "انزل ببطء لحد مستوى ودنك"]
+  },
+  "landmine-press": {
+    en: "Standing Landmine Press", ar: "ضغط لاندماين واقف", video: "landmine-press",
+    cues: ["طرف البار في الركنة أو الـLandmine، والطرف التاني في إيدك قدام كتفك", "ادفع لقدام ولفوق في خط مايل", "انزل ببطء لحد مستوى كتفك"],
+    safe: "بديل آمن لضغط الكتف: دراعك ماشي قدامك مش على الجنب، فكتفك مش بيروح لوضع الرمي. ابدأ بالبار فاضي"
+  },
+  "cable-overhead-tri": {
+    en: "Cable Overhead Triceps", ar: "تراي فوق الراس كابل", video: "cable-overhead-tri",
+    cues: ["ضهرك للكابل وميلة لقدام", "الكوع ثابت جنب راسك، وافرد لقدام", "ارجع ببطء"]
+  },
+  "neutral-pulldown": {
+    en: "Neutral Lat Pulldown", ar: "سحب ظهر عالي متوازي", video: "neutral-pulldown",
+    cues: ["المسكة المتوازية الواسعة زي الفيديو", "اسحب لحد أعلى صدرك والكوع نازل لتحت", "اطلع ببطء"]
+  },
+  "wide-row": {
+    en: "Seated Row Wide Grip", ar: "سحب أرضي مسكة واسعة", video: "wide-row",
+    cues: ["مسكة واسعة على البار", "اسحب لحد أسفل صدرك واعصر لوحي الكتف", "ارجع ببطء"]
+  },
+  "straight-arm-pulldown": {
+    en: "Straight Arm Pulldown", ar: "سحب دراع مفرود", video: "straight-arm-pulldown",
+    cues: ["ميلة بسيطة لقدام والدراع مفرود تقريبًا", "اسحب البار لحد فخدك بضهرك", "ارجع ببطء"]
+  },
+  "incline-db-curl": {
+    en: "Incline Dumbbell Curl", ar: "باي دمبل على بنش مايل", video: "incline-db-curl",
+    cues: ["البنش مايل 45–60°", "الكوع ثابت، واطلع واعصر", "انزل ببطء"]
+  },
+  "ez-cable-curl": {
+    en: "EZ Bar Cable Curl (Wide Grip)", ar: "باي كابل بار EZ مسكة واسعة", video: "ez-cable-curl",
+    cues: ["الكوعين لازقين في جنبك", "اطلع واعصر ثانية", "انزل ببطء"]
+  },
+  "cable-wrist-curl": {
+    en: "Cable Wrist Curl", ar: "رسغ كابل", video: "cable-wrist-curl",
+    cues: ["الساعد ثابت، والحركة من الرسغ بس", "نزّل لآخر مدى واقفل واعصر", "وزن خفيف وعدات نضيفة"]
+  },
+  "hack-squat": {
+    en: "Hack Squat", ar: "هاك سكوات", video: "hack-squat",
+    cues: ["رجلك في نص المنصة على عرض الكتف", "انزل لحد 90° أو أعمق لو مريح", "ادفع بكعبك"]
+  },
+  "prone-leg-curl": {
+    en: "Prone Leg Curl", ar: "رفرفة خلفي نايم", video: "prone-leg-curl",
+    cues: ["المخدة فوق الكاحل", "شد لفوق لآخر مدى واعصر ثانية", "انزل في 3 ثواني"]
+  },
   // استريتشات
   "stretch-quads": {
     en: "Quads Stretch", ar: "استريتش أماميات", video: "stretch-quads",
@@ -187,12 +254,39 @@ const EX = {
   }
 };
 
+// ============ علامات الريسك ============
+// high = «ريسك» (وضع الرمي أو فوق الراس) • med = «ريسك بسيط» (آمن لو اتلعب بالشروط) • alt = البديل الآمن
+const RISK = {
+  "incline-db-press": { level: "high", why: "تحت الحركة الكوع بيرجع ورا جسمك ودراعك مفتوح وملفوف لبرا، وده نفس وضع الخلع. ولما تتعب الدمبل ممكن يشد الكتف لتحت.", alt: "incline-machine-press" },
+  "chest-fly": { level: "high", why: "دراعك مفتوح على الجنب في مستوى الكتف وبيرجع لورا: ده بالظبط وضع الرمي اللي فيه الليميتيشن.", alt: "low-cable-fly" },
+  "flat-db-press": { level: "high", why: "تحت الحركة الكوع بيرجع ورا جسمك والدمبل بيلف دراعك لبرا. وفي آخر المجموعة الدمبل لو وقع على الجنب ممكن يطلّع الكتف.", alt: "floor-press" },
+  "db-shoulder-press": { level: "high", why: "ضغط فوق الراس ودراعك مفتوح وملفوف لبرا: ده أخطر وضع لكتفك دلوقتي، والليميتيشن مش هيخليك توصله صح.", alt: "landmine-press" },
+  "cable-overhead-tri": { level: "high", why: "دراعك فوق راسك والكابل بيشدّه لورا في آخر الحركة.", alt: "one-arm-pushdown" },
+  "neutral-pulldown": { level: "high", why: "المسكة الواسعة فوق الراس بتفتح دراعك على الجنب وتلفّه لبرا: وضع الرمي.", alt: "close-pulldown" },
+  "incline-db-curl": { level: "high", why: "دراعك متدلدل ورا جسمك، وده بيشد مقدمة الكتف ووتر الباي الطويل، واللي كان حواليه سوايل في الرنين.", alt: "hammer-curl" },
+  "hack-squat": { level: "high", why: "المقابض جنب راسك بتحط كتفك في وضع الرمي وإنت شايل وزن تقيل. لو هتلعبه امسك المقابض اللي تحت لو موجودة.", alt: "belt-squat" },
+  "chest-press": { level: "med", why: "آمن لو الكوع موقفش ورا خط جسمك في الرجوع. ابدأ والمقابض قدامك." },
+  "incline-machine-press": { level: "med", why: "أأمن من الدمبل، بس متسيبش المقابض ترجع ورا خط جسمك.", alt: "chest-press" },
+  "wide-row": { level: "med", why: "الكوع بيتفتح في مستوى الكتف وبيرجع ورا جسمك. وقّف والكوع في خط جسمك.", alt: "close-row" },
+  "straight-arm-pulldown": { level: "med", why: "الحركة بتبدأ ودراعك فوق راسك. ابدأ من مستوى وشك مش من فوق خالص.", alt: "one-arm-row" },
+  "close-pulldown": { level: "med", why: "فوق الراس بمسكة ضيقة. في الطلوع وقّف قبل ما دراعك يتفرد على الآخر." },
+  "reverse-fly": { level: "med", why: "متعديش بدراعك خط جسمك لورا." },
+  "db-lateral": { level: "med", why: "لحد مستوى الكتف بس، ومتلفّش دراعك لبرا.", alt: "cable-lateral" },
+  "cable-lateral": { level: "med", why: "لحد مستوى الكتف بس، ومتلفّش دراعك لبرا." },
+  "prone-leg-curl": { level: "med", why: "دراعك ممدود قدام راسك وإنت ماسك المقابض. امسك المقابض اللي جنب المخدة لو موجودة.", alt: "seated-leg-curl" },
+  "shrugs": { level: "med", why: "الدمبل بيشد الكتف لتحت. وزن متوسط، وشيله من الرف قريب من جسمك." },
+  "rdl": { level: "med", why: "الوزن المدلدل بيشد الكتف لتحت. ابدأ بوزن متوسط." }
+};
+for (const [k, r] of Object.entries(RISK)) EX[k].risk = r;
+
 // ============ الحصص ============
 // kind: warm | lift | cardio | stretch
 // gate: بيظهر بس لما تفعّله من الإعدادات • hideWhen: بيختفي لما الـgate ده يتفعّل
 const WARM_GYM = { kind: "task", text: "5–8 دقايق عجلة أو مشي خفيف", sub: "على المشاية امسك بالشمال بس لو محتاج" };
 const WARM_KNEE = { kind: "lift", key: "knee-warmup", ex: "knee-warmup", sets: 1, reps: "25–35", rest: 60 };
 const WARM_PHYSIO = { kind: "task", text: "تمارين الفيزيو بتاعتك كتسخين — 5 دقايق", sub: "تمارين الأستك أو الحركة اللي الفيزيو مديهالك، بخفة. الهدف تسخين الكتف مش تعبه" };
+const WARM_WALK = { kind: "task", text: "مشاية 5–10 دقايق", sub: "مشي خفيف تسخين" };
+const TREADMILL = { kind: "cardio", key: "treadmill-20", min: 20, text: "مشاية 20 دقيقة بعد التمرين", steps: ["سرعة 5–7", "ميل 0، ولو عايز تحرق أكتر خليه 5–8%"], sub: "متسندش على الجوانب" };
 const STRETCH_LEGS = { kind: "stretch", items: ["stretch-quads", "stretch-hams", "stretch-figure4", "stretch-calves"], hold: "30–60 ثانية لكل استريتش" };
 const STRETCH_ARMS = { kind: "stretch", items: ["stretch-forearm", "stretch-hams", "stretch-quads"], hold: "30–60 ثانية لكل استريتش" };
 
@@ -309,6 +403,108 @@ const SESSIONS = {
       { title: "استريتش", items: [STRETCH_ARMS] }
     ]
   },
+  // ---- المرحلة 3: برنامج جيمياوي Push / Pull / Legs ----
+  pushA: {
+    phase: 3, title: "Push A", sub: "صدر • كتف • تراي",
+    blocks: [
+      { title: "تسخين", items: [WARM_WALK, WARM_PHYSIO] },
+      { title: "التمرين", items: [
+        { kind: "lift", key: "incline-db-press", ex: "incline-db-press", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "chest-fly", ex: "chest-fly", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "flat-db-press", ex: "flat-db-press", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "chest-press", ex: "chest-press", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "db-lateral", ex: "db-lateral", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "pushdown", ex: "pushdown", sets: 3, reps: "10–12", rest: 90 }
+      ]},
+      { title: "كارديو", items: [TREADMILL] },
+      { title: "استريتش", items: [STRETCH_ARMS] }
+    ]
+  },
+  pullA: {
+    phase: 3, title: "Pull A", sub: "ضهر • كتف خلفي • باي • ساعد",
+    blocks: [
+      { title: "تسخين", items: [WARM_WALK, WARM_PHYSIO] },
+      { title: "التمرين", items: [
+        { kind: "lift", key: "close-row", ex: "close-row", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "neutral-pulldown", ex: "neutral-pulldown", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "one-arm-row", ex: "one-arm-row", side: "كل دراع لوحده", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "reverse-fly", ex: "reverse-fly", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "db-curl", ex: "db-curl", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "preacher-curl", ex: "preacher-curl", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "cable-wrist-curl", ex: "cable-wrist-curl", sets: 3, reps: "10–12", rest: 60 }
+      ]},
+      { title: "كارديو", items: [TREADMILL] },
+      { title: "استريتش", items: [STRETCH_ARMS] }
+    ]
+  },
+  legsA3: {
+    phase: 3, title: "Legs A", sub: "أماميات • خلفيات • سمانة • بطن",
+    blocks: [
+      { title: "تسخين", items: [WARM_WALK, WARM_KNEE] },
+      { title: "التمرين", items: [
+        { kind: "lift", key: "leg-extension", ex: "leg-extension", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "hack-squat", ex: "hack-squat", sets: 3, reps: "10–12", rest: 150 },
+        { kind: "lift", key: "prone-leg-curl", ex: "prone-leg-curl", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "abduction", ex: "abduction", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "leg-press-q", ex: "leg-press", sets: 3, reps: "12–15", rest: 150 },
+        { kind: "lift", key: "seated-calf", ex: "seated-calf", sets: 3, reps: "10–12", rest: 60 },
+        { kind: "lift", key: "sit-ups", ex: "sit-ups", sets: 2, reps: "12–15", rest: 60 }
+      ]},
+      { title: "كارديو", items: [TREADMILL] },
+      { title: "استريتش", items: [STRETCH_LEGS] }
+    ]
+  },
+  pushB: {
+    phase: 3, title: "Push B", sub: "صدر • كتف • تراي",
+    blocks: [
+      { title: "تسخين", items: [WARM_WALK, WARM_PHYSIO] },
+      { title: "التمرين", items: [
+        { kind: "lift", key: "incline-machine-press", ex: "incline-machine-press", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "chest-fly", ex: "chest-fly", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "flat-db-press", ex: "flat-db-press", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "pushdown", ex: "pushdown", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "cable-lateral", ex: "cable-lateral", side: "كل دراع لوحده", sets: 3, reps: "10–12", rest: 60 },
+        { kind: "lift", key: "db-shoulder-press", ex: "db-shoulder-press", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "cable-overhead-tri", ex: "cable-overhead-tri", sets: 3, reps: "10–12", rest: 90 }
+      ]},
+      { title: "كارديو", items: [TREADMILL] },
+      { title: "استريتش", items: [STRETCH_ARMS] }
+    ]
+  },
+  pullB: {
+    phase: 3, title: "Pull B", sub: "ضهر • كتف خلفي • باي • ترابيس",
+    blocks: [
+      { title: "تسخين", items: [WARM_WALK, WARM_PHYSIO] },
+      { title: "التمرين", items: [
+        { kind: "lift", key: "close-pulldown", ex: "close-pulldown", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "wide-row", ex: "wide-row", sets: 3, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "straight-arm-pulldown", ex: "straight-arm-pulldown", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "reverse-fly", ex: "reverse-fly", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "incline-db-curl", ex: "incline-db-curl", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "ez-cable-curl", ex: "ez-cable-curl", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "shrugs", ex: "shrugs", sets: 3, reps: "10–12", rest: 90 }
+      ]},
+      { title: "كارديو", items: [TREADMILL] },
+      { title: "استريتش", items: [STRETCH_ARMS] }
+    ]
+  },
+  legsB3: {
+    phase: 3, title: "Legs B", sub: "أماميات • خلفيات • ضم • سمانة • بطن",
+    blocks: [
+      { title: "تسخين", items: [WARM_WALK, WARM_KNEE] },
+      { title: "التمرين", items: [
+        { kind: "lift", key: "leg-extension", ex: "leg-extension", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "rdl", ex: "rdl", sets: 4, reps: "10–12", rest: 120 },
+        { kind: "lift", key: "prone-leg-curl", ex: "prone-leg-curl", sets: 4, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "leg-press-g", ex: "leg-press", sets: 3, reps: "10–12", rest: 150 },
+        { kind: "lift", key: "seated-calf", ex: "seated-calf", sets: 3, reps: "10–12", rest: 60 },
+        { kind: "lift", key: "adduction", ex: "adduction", sets: 3, reps: "12–15", rest: 90 },
+        { kind: "lift", key: "sit-ups", ex: "sit-ups", sets: 2, reps: "12–15", rest: 60 }
+      ]},
+      { title: "كارديو", items: [TREADMILL] },
+      { title: "استريتش", items: [STRETCH_LEGS] }
+    ]
+  },
   cardioCore: {
     title: "كارديو وبطن", sub: "كارديو هادي طويل • بطن • استريتش",
     blocks: [
@@ -340,17 +536,20 @@ const SCHEDULE = { 6: "legsA", 0: "armsA", 1: "cardioCore", 2: "legsB", 3: "arms
 // المرحلة التانية: الفيزيو سمح بالجيم، فيومين الساعد بقوا جزء علوي
 const PHASE2_START = "2026-11-11";
 const SCHEDULE2 = { 6: "legsA", 0: "upperA", 1: "cardioCore", 2: "legsB", 3: "upperB", 4: "cardioCore", 5: "rest" };
-const GATES = {
-  phase2b: {
-    title: "المرحلة 2B",
-    sub: "سحب ضهر عالي بمسكة ضيقة، كتف خلفي، ترابيس، وRDL بدل الظهر السفلي. فعّلها بعد 4 أسابيع من غير ألم زيادة، وبعد ما الفيزيو يوافق.",
-    lock: "بيفتح في المرحلة 2B: بعد 4 أسابيع من غير ألم + موافقة الفيزيو"
-  }
-};
+const GATES = {};
+// المرحلة 3: برنامج جيمياوي، دورة Push • Pull • Legs • راحة بتتكرر (مش مربوطة بأيام الأسبوع)
+const PHASE3_START = "2026-11-28";
+const CYCLE = ["pushA", "pullA", "legsA3", "rest", "pushB", "pullB", "legsB3", "rest"];
 const DAY_NAMES = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
 const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];
 
-function weekNote(week, pweek) {
+function weekNote(week, pweek, p3week) {
+  if (p3week >= 1) {
+    const w = ((p3week - 1) % 8) + 1;
+    if (p3week <= 2) return { t: `برنامج جيمياوي • أسبوع ${p3week}: رجوع`, d: "التمارين اللي عليها «ريسك»: ابدأ بنص الوزن اللي كنت بتلعبه قبل الإصابة، وسيب 3 عدات في الخزان. لو أي وضع وجع الكتف، دوس على علامة الريسك وبدّل للبديل الآمن. الباقي: سيب 2 عدة." };
+    if (w === 8) return { t: "أسبوع تخفيف (Deload)", d: "نص عدد المجموعات بنفس الأوزان." };
+    return { t: `برنامج جيمياوي • أسبوع ${p3week}: تقدّم`, d: "العب 10–12. لو جبت 12 في كل المجموعات بتكنيك نضيف ← زوّد الوزن المرة الجاية. النزول بطيء 2–3 ثواني. التمارين اللي عليها ريسك تزيد أبطأ." };
+  }
   if (pweek >= 1) {
     const w = ((pweek - 1) % 8) + 1;
     if (pweek === 1) return { t: "المرحلة 2 • أسبوع 1: رجوع العلوي", d: "العلوي: وزن تقدر تلعب بيه 20 عدة، وإنت بتلعب 12–15 بس. ألم خفيف (2 من 10) بيروح على طول مقبول، أكتر من كده خفّف. الرجل: أسبوع تخفيف، مجموعة أقل في كل تمرين بنفس الأوزان." };
@@ -375,16 +574,15 @@ const SAFETY = {
     "ألم بيزيد مع كل مجموعة"
   ],
   rules: [
-    "ألم خفيف (2 من 10) بيروح على طول مقبول. لو أكتر من كده، أو الكتف تاني يوم أسوأ من العادي ← المرة الجاية خفّف الوزن أو قصّر المدى.",
-    "ممنوع وضع الرمي: الكوع في مستوى الكتف والإيد بترجع لورا. ده مكان الليميتيشن، وهو نفسه وضع الخلع. متحاولش تفكّه بنفسك في الجيم؛ ده شغل الفيزيو.",
-    "في أي ضغط: الكوع ميرجعش ورا خط جسمك، ومفيش stretch للصدر تحت.",
-    "الكتف الجانبي لحد تحت مستوى الكتف بشوية، ومتلفّش دراعك لبرا.",
-    "لسه ممنوع: أي حاجة فوق الراس (ضغط كتف)، الـFlies والبيك ديك، الـDips، المسكة الواسعة، السحب من ورا الرقبة، العقلة والتعليق، والـUpright row.",
-    "الدمبلز: في آخر المجموعة نزّلها على صدرك أو فخدك الأول. متسيبهاش تقع على جنبك وإنت نايم، دي من أشهر طرق رجوع الخلع.",
+    "التمارين اللي عليها «ريسك» بتحط كتفك في وضع الرمي أو فوق الراس، وده مكان الليميتيشن ونفس وضع الخلع. لو هتلعبها: وزن خفيف، مدى أقصر، وصفر ألم. لو حسيت بأي حاجة، دوس على العلامة وبدّل للبديل الآمن.",
+    "«ريسك بسيط»: آمن لو اتلعب بالشرط المكتوب جنبه.",
+    "ألم خفيف (2 من 10) بيروح على طول مقبول. أكتر من كده، أو الكتف تاني يوم أسوأ من العادي ← بدّل للبديل أو خفّف.",
+    "الدمبلز في الضغط: في آخر المجموعة نزّلها على صدرك أو فخدك الأول. متسيبهاش تقع على جنبك وإنت نايم، دي من أشهر طرق رجوع الخلع.",
+    "لسه ممنوع برا البرنامج: الـDips، والعقلة والتعليق، والسحب من ورا الرقبة، والـUpright row.",
     "متنامش على الكتف اليمين ولا ودراعك فوق راسك.",
     "متعملش استريتش للصدر أو اللاتس أو الكتف لحد ما الفيزيو يقولك."
   ],
-  next: "المرحلة 3 (ضغط فوق الراس وصدر بمدى أكبر) لما وضع الرمي يرجع كامل ومن غير ألم والفيزيو يوافق. قولّي ساعتها."
+  next: "لما وضع الرمي يرجع كامل ومن غير ألم والفيزيو يوافق، معظم علامات الريسك هتتشال. قولّي ساعتها."
 };
 
 // ============ الأكل ============

@@ -10,6 +10,8 @@ const store = (() => {
   s.body = s.body || [];
   return s;
 })();
+store.swaps = store.swaps || {}; store.skips = store.skips || [];
+if (!store.migratedPhase3) { store.gates.phase2b = true; store.migratedPhase3 = true; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
 if (!store.migratedPhase2) { store.gates.rightBiceps = true; store.gates.leftArm = true; store.migratedPhase2 = true; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
 function day(k) { return (store.days[k] = store.days[k] || { sets: {}, checks: {}, water: 0, supps: {}, physio: {} }); }
@@ -26,8 +28,22 @@ const weekNum = d => Math.floor((parseKey(keyOf(d)) - parseKey(START_DATE)) / 86
 const restLabel = r => r < 60 ? `${r} ث` : r % 60 === 0 ? (r === 60 ? "دقيقة" : r === 120 ? "دقيقتين" : `${r / 60} د`) : `${Math.floor(r / 60)}:${pad(r % 60)} د`;
 const fmtTime = s => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
 const inPhase2 = k => k >= PHASE2_START;
-const scheduledFor = k => (inPhase2(k) ? SCHEDULE2 : SCHEDULE)[parseKey(k).getDay()];
-const phaseWeek = k => inPhase2(k) ? Math.floor((parseKey(k) - parseKey(PHASE2_START)) / 864e5 / 7) + 1 : 0;
+const inPhase3 = k => k >= PHASE3_START;
+const daysBetween = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+// دورة جيمياوي: يوم متأجّل (skip) بيبقى راحة زيادة، والدورة بتكمّل من مكانها بعده
+function cycleSession(k) {
+  if (store.skips.includes(k)) return "rest";
+  const n = daysBetween(PHASE3_START, k) - store.skips.filter(s => s >= PHASE3_START && s < k).length;
+  return CYCLE[((n % CYCLE.length) + CYCLE.length) % CYCLE.length];
+}
+const scheduledFor = k => inPhase3(k) ? cycleSession(k) : (inPhase2(k) ? SCHEDULE2 : SCHEDULE)[parseKey(k).getDay()];
+const phaseWeek = k => inPhase2(k) && !inPhase3(k) ? Math.floor((parseKey(k) - parseKey(PHASE2_START)) / 864e5 / 7) + 1 : 0;
+const phase3Week = k => inPhase3(k) ? Math.floor(daysBetween(PHASE3_START, k) / 7) + 1 : 0;
+const hasSets = k => { const r = store.days[k]; return !!(r && Object.values(r.sets || {}).some(a => a.some(s => s && (s.w || s.r || s.d)))); };
+const phaseLabel = k => inPhase3(k) ? `برنامج جيمياوي • أسبوع ${phase3Week(k)}` : inPhase2(k) ? `المرحلة 2 • أسبوع ${phaseWeek(k)}` : `أسبوع ${Math.max(weekNum(parseKey(k)), 1)}`;
+const timeFor = (k, h) => k === todayKey() ? Date.now() : parseKey(k).setHours(h, 0, 0, 0);
+const dayLabel = k => k === todayKey() ? "النهارده" : k === addDays(todayKey(), -1) ? "امبارح" : `${DAY_NAMES[parseKey(k).getDay()]} ${short(parseKey(k))}`;
 function sessionFor(k) { const rec = store.days[k]; return (rec && rec.session) || scheduledFor(k); }
 const shown = it => !(it.hideWhen && store.gates[it.hideWhen]);
 const unlocked = it => !it.gate || store.gates[it.gate];
@@ -69,7 +85,7 @@ function estMinutes(sess) {
 function viewDay() {
   const k = ui.date, d = parseKey(k), isToday = k === todayKey();
   const sk = sessionFor(k), sess = SESSIONS[sk], rec = day(k);
-  const wk = weekNote(weekNum(d), phaseWeek(k));
+  const wk = weekNote(weekNum(d), phaseWeek(k), phase3Week(k));
   const mins = estMinutes(sess);
   let h = `
   <section class="hero">
@@ -81,15 +97,16 @@ function viewDay() {
     <p class="sub">${esc(sess.sub)}</p>
     <div class="chips">
       ${mins ? `<span class="chip">≈ ${mins} دقيقة</span>` : ""}
-      <span class="chip">${inPhase2(k) ? `المرحلة 2 • أسبوع ${phaseWeek(k)}` : `أسبوع ${Math.max(weekNum(d), 1)}`}</span>
+      <span class="chip">${phaseLabel(k)}</span>
       ${rec.done ? `<span class="chip ok">${ICON.check} خلصت</span>` : ""}
     </div>
     <label class="swap">بدّل تمرين اليوم:
       <select data-act="swap">
-        ${Object.keys(SESSIONS).filter(s => !SESSIONS[s].phase || SESSIONS[s].phase === (inPhase2(k) ? 2 : 1)).map(s => `<option value="${s}" ${s === sk ? "selected" : ""}>${esc(SESSIONS[s].title)} — ${esc(SESSIONS[s].sub.split(" • ")[0])}</option>`).join("")}
+        ${(inPhase3(k) ? [...new Set([...CYCLE, "cardioCore"])] : Object.keys(SESSIONS).filter(s => !SESSIONS[s].phase || SESSIONS[s].phase === (inPhase2(k) ? 2 : 1))).map(s => `<option value="${s}" ${s === sk ? "selected" : ""}>${esc(SESSIONS[s].title)} — ${esc(SESSIONS[s].sub.split(" • ")[0])}</option>`).join("")}
       </select>
     </label>
   </section>
+  ${cycleCard(k)}
   <section class="note-card">
     <b>${esc(wk.t)}</b><p>${esc(wk.d)}</p>
   </section>
@@ -104,6 +121,22 @@ function viewDay() {
   h += waterMini(k);
   h += `<button class="btn primary big" data-act="finish">${rec.done ? "✓ اتسجّل إنك خلصت — دوس للإلغاء" : "خلصت تمرين النهارده"}</button>`;
   return h;
+}
+
+// تأجيل وتعويض الأيام في دورة جيمياوي
+function cycleCard(k) {
+  if (!inPhase3(k) || k !== todayKey()) return "";
+  const rec = store.days[k] || {}, y = addDays(k, -1), title = s => SESSIONS[s].title;
+  const next = [1, 2, 3].map(i => SESSIONS[sessionFor(addDays(k, i))].title).join(" ← ");
+  let h = "";
+  if (store.skips.includes(k)) {
+    h = `<p>النهارده اتأجّل وبقى راحة، والتمرين اللي كان عليه بقى بكرة.</p><button class="link" data-act="unskip" data-k="${k}">إلغاء التأجيل</button>`;
+  } else {
+    const missed = inPhase3(y) && !store.skips.includes(y) && cycleSession(y) !== "rest" && !(store.days[y] && store.days[y].done) && !hasSets(y) && !rec.done && !hasSets(k) && !rec.session;
+    if (missed) h = `<p>تمرين امبارح (<b>${esc(title(cycleSession(y)))}</b>) متعملش. تعمله النهارده عشان الدورة متتنطش؟</p><button class="btn soft" data-act="skip" data-k="${y}">أيوه، اعمل ${esc(title(cycleSession(y)))} النهارده</button>`;
+    else if (sessionFor(k) !== "rest" && !rec.done && !hasSets(k)) h = `<button class="link" data-act="skip" data-k="${k}">مش هتمرن النهارده؟ أجّل التمرين لبكرة</button>`;
+  }
+  return `<section class="card cycle">${h}<p class="muted small">الجاي: ${esc(next)}</p></section>`;
 }
 
 function safetyCard() {
@@ -126,6 +159,14 @@ function physioCard(k) {
     <div class="row-between"><b>تمارين العلاج الطبيعي</b><span class="muted small">${done}/${store.physio.length}</span></div>
     ${store.physio.map((p, i) => `<button class="check-row ${rec.physio[i] ? "on" : ""}" data-act="physio" data-i="${i}"><span class="box">${ICON.check}</span><span>${esc(p)}</span></button>`).join("")}
   </section>`;
+}
+
+function riskBox(risk, oRisk, swapped, slotKey) {
+  let h = "";
+  if (risk) h += `<p><b>${risk.level === "high" ? "ليه ريسك؟" : "ليه ريسك بسيط؟"}</b> ${esc(risk.why)}</p>`;
+  if (!swapped && oRisk && oRisk.alt) h += `<button class="btn soft" data-act="useAlt" data-key="${slotKey}">بدّل بالبديل الآمن: ${esc(EX[oRisk.alt].ar)}</button>`;
+  if (swapped) h += `<button class="link" data-act="useOrig" data-key="${slotKey}">رجّع التمرين الأصلي</button>`;
+  return `<div class="risk-box ${risk ? risk.level : "swapped"}">${h}</div>`;
 }
 
 function lastTime(key, beforeK) {
@@ -158,7 +199,11 @@ function itemHTML(it, k, n) {
     </section>`;
   }
   // lift
-  const e = EX[it.ex];
+  const orig = EX[it.ex], oRisk = orig.risk;
+  const swapped = !!(oRisk && oRisk.alt && store.swaps[it.key]);
+  const slotKey = it.key;
+  if (swapped) it = { ...it, ex: oRisk.alt, key: it.key + "__alt", side: EX[oRisk.alt].side || it.side };
+  const e = EX[it.ex], risk = e.risk;
   if (!unlocked(it)) {
     const lock = (GATES[it.gate] && GATES[it.gate].lock) || "بعد موافقة الفيزيو. فعّلها من الإعدادات";
     return `<section class="locked">${ICON.lock}<span><b dir="ltr">${esc(e.en)}</b>${it.side ? " — " + esc(it.side) : ""}<small>${esc(lock)}</small></span></section>`;
@@ -181,8 +226,10 @@ function itemHTML(it, k, n) {
   return `<section class="card ex ${allDone ? "done" : ""}" id="ex-${it.key}">
     <div class="ex-head">
       <span class="num">${n}</span>
-      <div class="ex-name"><b dir="ltr">${esc(e.en)}</b><span>${esc(e.ar)}${it.side ? ` • <em>${esc(it.side)}</em>` : ""}</span></div>
+      <div class="ex-name"><b dir="ltr">${esc(e.en)}</b><span>${esc(e.ar)}${it.side ? ` • <em>${esc(it.side)}</em>` : ""}</span>${swapped ? `<small class="alt-of">بديل آمن لـ <span dir="ltr">${esc(orig.en)}</span></small>` : ""}</div>
+      ${risk ? `<button class="risk ${risk.level}" data-act="toggle" data-id="r-${it.key}">${ICON.warn}${risk.level === "high" ? "ريسك" : "ريسك بسيط"}</button>` : ""}
     </div>
+    ${(ui.open["r-" + it.key] || (risk && risk.level === "high" && !swapped && ui.open["i-" + it.key])) ? riskBox(risk, oRisk, swapped, slotKey) : (swapped ? `<div class="risk-box swapped"><button class="link" data-act="useOrig" data-key="${slotKey}">رجّع التمرين الأصلي (${esc(orig.ar)})</button></div>` : "")}
     <div class="ex-meta"><span><b>${it.sets}</b> × <b>${esc(it.reps)}</b></span><span>راحة ${restLabel(it.rest)}</span></div>
     ${it.note ? `<p class="ex-note">${esc(it.note)}</p>` : ""}
     <div class="ex-actions">
@@ -205,35 +252,42 @@ function waterMini(k) {
 }
 
 function viewWeek() {
-  const ws = weekStart(new Date());
-  let h = `<section class="hero compact"><h1>الأسبوع</h1><p class="sub">${inPhase2(todayKey()) ? `المرحلة 2 • أسبوع ${phaseWeek(todayKey())}` : `أسبوع ${Math.max(weekNum(new Date()), 1)}`} • من السبت ${short(ws)}</p></section>`;
+  const ws = weekStart(new Date()); ws.setDate(ws.getDate() + 7 * (ui.weekOff || 0));
+  const we = new Date(ws); we.setDate(ws.getDate() + 6);
+  let h = `<section class="hero compact"><h1>${ui.weekOff ? "أسبوع " + short(ws) + " – " + short(we) : "الأسبوع"}</h1><p class="sub">${phaseLabel(keyOf(ui.weekOff ? ws : new Date()))} • من السبت ${short(ws)}</p></section>
+  <div class="datenav"><button class="btn soft" data-act="wk" data-d="-1">الأسبوع اللي فات</button>${ui.weekOff ? `<button class="btn soft" data-act="wk" data-d="0">الأسبوع ده</button>` : ""}<button class="btn soft" data-act="wk" data-d="1">اللي بعده</button></div>`;
   for (let i = 0; i < 7; i++) {
     const d = new Date(ws); d.setDate(ws.getDate() + i);
     const k = keyOf(d), s = SESSIONS[sessionFor(k)], rec = store.days[k];
     h += `<button class="day-row ${k === todayKey() ? "today" : ""} ${rec && rec.done ? "done" : ""}" data-act="openDay" data-k="${k}">
       <span class="day-name">${DAY_NAMES[d.getDay()]}<small>${short(d)}</small></span>
-      <span class="day-sess"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span>
+      <span class="day-sess"><b>${esc(s.title)}${store.skips.includes(k) ? " (تأجيل)" : ""}</b><small>${esc(s.sub)}</small></span>
       <span class="day-st">${rec && rec.done ? ICON.check : k === todayKey() ? "النهارده" : ""}</span>
     </button>`;
   }
   h += `<section class="card"><b>ليه كده؟</b>
     <ul class="rules">
-      <li>الرجل مرتين في الأسبوع: الـInBody بيقول إنها زادت عضل وإنت بتخس، فكمّل.</li>
-      <li>العلوي مرتين في الأسبوع، كل تمرين فيه بيبعد عن وضع الرمي اللي فيه الليميتيشن. الدراعين والجذع هما اللي خسروا عضل، وده اللي هيرجّعهم.</li>
-      <li>يومين كارديو هادي عشان الدهون، ويوم راحة كامل.</li>
-      <li>فاتك يوم؟ افتحه من هنا واعمله، أو بدّل التمرين من شاشة النهارده.</li>
+      <li>برنامج جيمياوي: Push ثم Pull ثم Legs ثم راحة، وبعدين نسخة B من التلاتة وراحة، وبيتكرر. مش مربوط بأيام الأسبوع.</li>
+      <li>فاتك يوم؟ التطبيق هيسألك تعمله النهارده عشان الدورة متتنطش. ومش هتمرن النهارده؟ دوس «أجّل لبكرة».</li>
+      <li>التمارين اللي عليها «ريسك» دوس على العلامة تشوف السبب والبديل الآمن.</li>
+      <li>تقدر ترجع لأي أسبوع قديم من فوق وتفتح أي يوم وتشوف الأوزان اللي لعبتها.</li>
     </ul></section>`;
   return h;
 }
 
 function viewFood() {
-  const k = todayKey(), rec = day(k), w = rec.water || 0;
+  const k = ui.foodDate || todayKey(), rec = day(k), w = rec.water || 0, isToday = k === todayKey();
   let h = `<section class="hero compact"><h1>الأكل</h1><p class="sub">صيام متقطع • وجبة واحدة • من غير نشويات</p></section>
   <div class="targets">${FOOD.targets.map(t => `<div class="target"><b>${esc(t.v)}</b><span>${esc(t.u)}</span><small>${esc(t.k)}</small></div>`).join("")}</div>
   <p class="why">${esc(FOOD.why)}</p>
-  ${foodLogHTML()}
+  <div class="datenav">
+    <button class="btn soft" data-act="fday" data-d="-1">اليوم اللي فات</button>
+    <label class="dpick"><b>${esc(dayLabel(k))}</b><small>غيّر اليوم</small><input type="date" data-act="fdate" value="${k}" max="${todayKey()}"></label>
+    ${isToday ? `<button class="btn soft" disabled>اللي بعده</button>` : `<button class="btn soft" data-act="fday" data-d="1">اللي بعده</button>`}
+  </div>
+  ${foodLogHTML(k)}
   <section class="card">
-    <div class="row-between"><b>مية النهارده</b><span><b>${(w * 0.25).toFixed(2).replace(/\.?0+$/, "")}</b> / 3.5 لتر</span></div>
+    <div class="row-between"><b>مية ${esc(dayLabel(k))}</b><span><b>${(w * 0.25).toFixed(2).replace(/\.?0+$/, "")}</b> / 3.5 لتر</span></div>
     <div class="cups">${Array.from({ length: 14 }, (_, i) => `<button class="cup ${i < w ? "on" : ""}" data-act="cup" data-i="${i}" aria-label="كوباية ${i + 1}"></button>`).join("")}</div>
     <p class="muted small">كل كوباية 250 مل. أقل حاجة 12 كوباية (3 لتر)، و14 في أيام التمرين.</p>
   </section>
@@ -311,11 +365,11 @@ function viewSettings() {
     <button class="btn soft" data-act="downloadAll">نزّل كل الفيديوهات عشان تشتغل من غير نت</button>
   </section>
   ${aiSettingsHTML()}
-  <section class="card">
+  ${Object.keys(GATES).length ? `<section class="card">
     <b>الفيزيو سمحلك؟</b>
     <p class="muted small">متفعّلش حاجة من دول غير لما الفيزيو يقولك صراحةً.</p>
     ${Object.entries(GATES).map(([g, x]) => toggle(g, x.title, x.sub)).join("")}
-  </section>
+  </section>` : ""}
   <section class="card">
     <b>تمارين العلاج الطبيعي</b>
     <p class="muted small">اكتب كل تمرين الفيزيو مديهولك، هيظهرلك كل يوم كـ checklist.</p>
@@ -338,16 +392,16 @@ document.addEventListener("click", async ev => {
   const el = ev.target.closest("[data-act]");
   if (!el || el.tagName === "INPUT" || el.tagName === "SELECT") return;
   const a = el.dataset.act, k = ui.date;
-  if (a === "tab") { ui.tab = el.dataset.tab; if (ui.tab === "today") { ui.date = todayKey(); ui.follow = true; } render(); if (ui.tab === "settings") offlineStatus(); return; }
+  if (a === "tab") { ui.tab = el.dataset.tab; if (ui.tab === "today") { ui.date = todayKey(); ui.follow = true; } if (ui.tab === "food") ui.foodDate = todayKey(); if (ui.tab === "week") ui.weekOff = 0; render(); if (ui.tab === "settings") offlineStatus(); return; }
   if (a === "toggle") { ui.open[el.dataset.id] = !ui.open[el.dataset.id]; rerender(); return; }
   if (a === "goToday") { ui.date = todayKey(); ui.follow = true; render(); return; }
   if (a === "openDay") { ui.date = el.dataset.k; ui.follow = ui.date === todayKey(); ui.tab = "today"; render(); return; }
   if (a === "check") { const r = day(k); r.checks[el.dataset.id] = !r.checks[el.dataset.id]; save(); rerender(); return; }
   if (a === "physio") { const r = day(k); r.physio[el.dataset.i] = !r.physio[el.dataset.i]; save(); rerender(); return; }
-  if (a === "supp") { const r = day(todayKey()); r.supps[el.dataset.key] = !r.supps[el.dataset.key]; save(); rerender(); return; }
+  if (a === "supp") { const r = day(ui.foodDate || todayKey()); r.supps[el.dataset.key] = !r.supps[el.dataset.key]; save(); rerender(); return; }
   if (a === "water") { const r = day(k); r.water = Math.max(0, Math.min(20, (r.water || 0) + +el.dataset.d)); save(); rerender(); return; }
-  if (a === "cup") { const r = day(todayKey()); const i = +el.dataset.i; r.water = r.water === i + 1 ? i : i + 1; save(); rerender(); return; }
-  if (a === "finish") { const r = day(k); r.done = !r.done; save(); rerender(); if (r.done) toast("عاش! 💪 اتسجّل"); return; }
+  if (a === "cup") { const r = day(ui.foodDate || todayKey()); const i = +el.dataset.i; r.water = r.water === i + 1 ? i : i + 1; save(); rerender(); return; }
+  if (a === "finish") { const r = day(k); r.done = !r.done; if (r.done && !r.session) r.session = sessionFor(k); save(); rerender(); if (r.done) toast("عاش! 💪 اتسجّل"); return; }
   if (a === "set") {
     const r = day(k), key = el.dataset.key, i = +el.dataset.i;
     r.sets[key] = r.sets[key] || [];
@@ -376,16 +430,26 @@ document.addEventListener("click", async ev => {
   if (a === "closeVideo") { closeVideo(); return; }
   if (a === "analyze") { analyzeMeal(); return; }
   if (a === "unpick") { ui.pick = null; rerender(); return; }
-  if (a === "coffee") { addMeal(todayKey(), { t: Date.now(), items: [{ ...AI.coffee }], quick: true }); rerender(); toast("اتضافت القهوة"); return; }
+  if (a === "coffee") { const fk = ui.foodDate || todayKey(); addMeal(fk, { t: timeFor(fk, 15), items: [{ ...AI.coffee }], quick: true }); rerender(); toast("اتضافت القهوة"); return; }
+  if (a === "manual") { const fk = ui.foodDate || todayKey(); setDraft({ k: fk, t: timeFor(fk, 21) }, { items: [{ name: "", grams: 100, kcal: 0, protein: 0, fat: 0, carbs: 0 }] }); ui.open["de-0"] = true; rerender(); $("#draft")?.scrollIntoView({ block: "start" }); return; }
+  if (a === "dadd") { const d = store.draft; d.items.push({ name: "", grams: 100, kcal: 0, protein: 0, fat: 0, carbs: 0, base: { grams: 100, kcal: 0, protein: 0, fat: 0, carbs: 0 } }); ui.open["de-" + (d.items.length - 1)] = true; save(); rerender(); return; }
+  if (a === "fday") { const n = addDays(ui.foodDate || todayKey(), +el.dataset.d); ui.foodDate = n > todayKey() ? todayKey() : n; store.draft = null; save(); rerender(); return; }
+  if (a === "wk") { ui.weekOff = el.dataset.d === "0" ? 0 : (ui.weekOff || 0) + +el.dataset.d; render(); return; }
+  if (a === "skip") { if (!store.skips.includes(el.dataset.k)) store.skips.push(el.dataset.k); save(); rerender(); toast(el.dataset.k === todayKey() ? "اتأجّل لبكرة" : "تمام، اعمله النهارده"); return; }
+  if (a === "unskip") { store.skips = store.skips.filter(s => s !== el.dataset.k); save(); rerender(); return; }
+  if (a === "useAlt") { store.swaps[el.dataset.key] = true; save(); rerender(); toast("اتبدّل بالبديل الآمن"); return; }
+  if (a === "useOrig") { delete store.swaps[el.dataset.key]; save(); rerender(); return; }
   if (a === "ddel") { store.draft.items.splice(+el.dataset.i, 1); save(); rerender(); return; }
   if (a === "dcancel") { store.draft = null; save(); rerender(); return; }
   if (a === "dsave") {
+    store.draft.items = store.draft.items.filter(x => (x.name || "").trim());
+    if (!store.draft.items.length) { toast("اكتب اسم صنف واحد على الأقل"); rerender(); return; }
     const dr = store.draft, m = { t: dr.t, thumb: dr.thumb, note: dr.note, advice: dr.advice, confidence: dr.confidence, items: dr.items.map(({ base, ...x }) => x) };
     if (dr.editIndex != null) { day(dr.k).meals[dr.editIndex] = m; save(); } else addMeal(dr.k, m);
     store.draft = null; save(); rerender(); toast("اتسجّلت"); return;
   }
-  if (a === "medit") { const m = day(todayKey()).meals[+el.dataset.i]; setDraft({ k: todayKey(), t: m.t, thumb: m.thumb, note: m.note }, m, +el.dataset.i); rerender(); $("#draft")?.scrollIntoView({ block: "start" }); return; }
-  if (a === "mdel") { if (confirm("تمسح الوجبة دي؟")) { day(todayKey()).meals.splice(+el.dataset.i, 1); save(); rerender(); } return; }
+  if (a === "medit") { const fk = ui.foodDate || todayKey(), m = day(fk).meals[+el.dataset.i]; setDraft({ k: fk, t: m.t, thumb: m.thumb, note: m.note }, m, +el.dataset.i); rerender(); $("#draft")?.scrollIntoView({ block: "start" }); return; }
+  if (a === "mdel") { if (confirm("تمسح الوجبة دي؟")) { day(ui.foodDate || todayKey()).meals.splice(+el.dataset.i, 1); save(); rerender(); } return; }
   if (a === "qdel") { store.queue.splice(+el.dataset.i, 1); save(); rerender(); return; }
   if (a === "qretry") { (store.queue || []).forEach(q => delete q.err); processQueue(); return; }
   if (a === "saveKey") { const raw = $("#in-key").value, v = cleanKey(raw); if (!v) return; store.ai = { ...(store.ai || {}), key: v }; save(); rerender(); if (v !== raw.trim()) toast("شلت مسافات أو حروف مخفية كانت في المفتاح", 3500); testKey(); processQueue(); return; }
@@ -398,7 +462,13 @@ document.addEventListener("input", ev => {
   if (el.dataset.act === "dgrams") {
     const it = store.draft.items[+el.dataset.i], g = parseFloat(el.value.replace(",", "."));
     if (g > 0 && it.base.grams > 0) { const f = g / it.base.grams; it.grams = g; ["kcal", "protein", "fat", "carbs"].forEach(x => { it[x] = it.base[x] * f; }); save(); updateDraftDom(); }
+    else if (g > 0) { it.grams = g; it.base = { grams: g, kcal: +it.kcal || 0, protein: +it.protein || 0, fat: +it.fat || 0, carbs: +it.carbs || 0 }; save(); }
     return;
+  }
+  if (el.dataset.act === "dname") { store.draft.items[+el.dataset.i].name = el.value; save(); return; }
+  if (el.dataset.act === "dmac") {
+    const it = store.draft.items[+el.dataset.i], v = parseFloat(el.value.replace(",", ".")) || 0;
+    it[el.dataset.f] = v; it.base = { grams: +it.grams || 0, kcal: +it.kcal || 0, protein: +it.protein || 0, fat: +it.fat || 0, carbs: +it.carbs || 0 }; save(); updateDraftDom(); return;
   }
   if (el.dataset.act === "input") {
     const r = day(ui.date), key = el.dataset.key, i = +el.dataset.i;
@@ -412,6 +482,7 @@ document.addEventListener("change", ev => {
   const el = ev.target;
   if (el.dataset.act === "swap") { const r = day(ui.date); r.session = el.value === scheduledFor(ui.date) ? undefined : el.value; save(); rerender(); }
   if (el.dataset.act === "import") importData(el.files[0]);
+  if (el.dataset.act === "fdate" && el.value) { ui.foodDate = el.value > todayKey() ? todayKey() : el.value; store.draft = null; save(); rerender(); }
   if (el.id === "in-model") { store.ai = { ...(store.ai || {}), model: el.value.trim() || AI.defaultModel }; save(); }
   if (el.dataset.act === "pick" && el.files[0]) {
     loadImage(el.files[0]).then(img => { ui.pick = { img: toJpeg(img, 1024, 0.8), thumb: toJpeg(img, 240, 0.6) }; rerender(); })
@@ -420,7 +491,7 @@ document.addEventListener("change", ev => {
 });
 document.querySelector(".tabbar").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
-  ui.tab = b.dataset.tab; if (ui.tab === "today") { ui.date = todayKey(); ui.follow = true; } render(); if (ui.tab === "settings") offlineStatus();
+  ui.tab = b.dataset.tab; if (ui.tab === "today") { ui.date = todayKey(); ui.follow = true; } if (ui.tab === "food") ui.foodDate = todayKey(); if (ui.tab === "week") ui.weekOff = 0; render(); if (ui.tab === "settings") offlineStatus();
 });
 
 function toast(t, ms = 1800) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), ms); }
@@ -632,7 +703,8 @@ async function analyzeMeal() {
   const note = (ui.note || "").trim();
   if (!ui.pick && !note) { toast("صوّر الأكل أو اكتب أكلت إيه"); return; }
   if (!authKey()) { toast("ضيف مفتاح OpenAI من الإعدادات الأول"); return; }
-  const job = { t: Date.now(), k: todayKey(), img: ui.pick ? ui.pick.img : null, thumb: ui.pick ? ui.pick.thumb : null, note };
+  const fk = ui.foodDate || todayKey();
+  const job = { t: timeFor(fk, 21), k: fk, img: ui.pick ? ui.pick.img : null, thumb: ui.pick ? ui.pick.thumb : null, note };
   if (!navigator.onLine) { queueJob(job); return; }
   ui.busy = true; rerender();
   try { const out = await callMealAI(job); setDraft(job, out); ui.pick = null; ui.note = ""; }
@@ -664,10 +736,10 @@ function bar(v, min, max) {
 }
 const CONF = { low: "تقدير تقريبي", medium: "دقة متوسطة", high: "دقة كويسة" };
 
-function foodLogHTML() {
-  const k = todayKey(), r = day(k), tot = dayTotals(k), meals = r.meals || [], T = AI.targets, dr = store.draft;
+function foodLogHTML(k) {
+  const r = day(k), tot = dayTotals(k), meals = r.meals || [], T = AI.targets, dr = store.draft;
   let h = `<section class="card">
-    <b>أكل النهارده</b>
+    <b>أكل ${esc(dayLabel(k))}</b>
     <div class="nut-row"><span>السعرات</span><span><b>${r0(tot.kcal)}</b> / ${T.kcal}</span></div>${bar(tot.kcal, T.kcalMin, T.kcalMax)}
     <div class="nut-row"><span>البروتين</span><span><b>${r0(tot.protein)}</b> / ${T.protMin}–${T.protMax} جم</span></div>${bar(tot.protein, T.protMin, T.protMax)}
     <div class="nut-row"><span>الدهون</span><span><b>${r0(tot.fat)}</b> / ${T.fatMin}–${T.fatMax} جم</span></div>${bar(tot.fat, T.fatMin, T.fatMax)}
@@ -676,14 +748,17 @@ function foodLogHTML() {
   if (dr) {
     const dt = mealTotals(dr.items);
     h += `<section class="card draft" id="draft">
-      <div class="row-between"><b>${dr.editIndex != null ? "عدّل الوجبة" : "راجع قبل ما تحفظ"}</b>${dr.confidence ? `<span class="pill">${esc(CONF[dr.confidence] || dr.confidence)}</span>` : ""}</div>
+      <div class="row-between"><b>${dr.editIndex != null ? "عدّل الوجبة" : "راجع قبل ما تحفظ"}${dr.k !== todayKey() ? " • " + esc(dayLabel(dr.k)) : ""}</b>${dr.confidence ? `<span class="pill">${esc(CONF[dr.confidence] || dr.confidence)}</span>` : ""}</div>
       ${dr.thumb ? `<img class="draft-img" src="${dr.thumb}" alt="">` : ""}
-      <p class="muted small">غيّر الجرامات لو التقدير مش مظبوط، والباقي هيتحسب لوحده.</p>
+      <p class="muted small">غيّر الجرامات والسعرات هتتحسب لوحدها، أو دوس «الأرقام» تعدّلها بإيدك.</p>
       ${dr.items.map((it, i) => `<div class="ditem">
-        <div class="row-between"><b>${esc(it.name)}</b><button class="link danger" data-act="ddel" data-i="${i}" aria-label="امسح">امسح</button></div>
+        <div class="row-between"><input class="dname" data-act="dname" data-i="${i}" value="${esc(it.name)}" placeholder="اسم الأكل"><button class="link danger" data-act="ddel" data-i="${i}" aria-label="امسح">امسح</button></div>
         <div class="dnums"><label><input inputmode="numeric" data-act="dgrams" data-i="${i}" value="${r0(it.grams)}"><span>جم</span></label>
-        <span id="dn-${i}">${r0(it.kcal)} سعر • ${r0(it.protein)} بروتين • ${r0(it.fat)} دهون • ${r0(it.carbs)} نشويات</span></div>
+        <span id="dn-${i}">${r0(it.kcal)} سعر • ${r0(it.protein)} بروتين • ${r0(it.fat)} دهون • ${r0(it.carbs)} نشويات</span>
+        <button class="link" data-act="toggle" data-id="de-${i}">الأرقام</button></div>
+        ${ui.open["de-" + i] ? `<div class="dmacros">${[["kcal", "سعرات"], ["protein", "بروتين"], ["fat", "دهون"], ["carbs", "كارب"]].map(([f, l]) => `<label><span>${l}</span><input inputmode="decimal" data-act="dmac" data-i="${i}" data-f="${f}" value="${r0(it[f])}"></label>`).join("")}</div>` : ""}
       </div>`).join("")}
+      <button class="btn soft" data-act="dadd">+ ضيف صنف</button>
       <p class="dtotal" id="dtotal">الإجمالي: <b>${r0(dt.kcal)}</b> سعر • <b>${r0(dt.protein)}</b> جم بروتين</p>
       ${dr.advice ? `<p class="advice">${esc(dr.advice)}</p>` : ""}
       <div class="row-gap"><button class="btn soft" data-act="dcancel">إلغاء</button><button class="btn primary" data-act="dsave">احفظ</button></div>
@@ -695,6 +770,7 @@ function foodLogHTML() {
         <label class="btn primary">${ICON.camera} صوّر أو اختار صورة<input type="file" accept="image/*" data-act="pick" hidden></label>
         <button class="btn soft" data-act="coffee">+ قهوة 3 العصر</button>
       </div>
+      <button class="btn soft wide" data-act="manual">✍️ سجّل يدوي من غير AI</button>
       ${ui.pick ? `<div class="pick"><img src="${ui.pick.thumb}" alt=""><button data-act="unpick" aria-label="شيل الصورة">×</button></div>` : ""}
       <textarea id="meal-note" rows="2" placeholder="ملاحظة (اختياري): اتطبخ بمعلقتين سمنة… أو اكتب أكلت إيه من غير صورة">${esc(ui.note || "")}</textarea>
       <button class="btn primary big" data-act="analyze" ${ui.busy ? "disabled" : ""}>${ui.busy ? "بيحسب… ممكن ياخد 10–20 ثانية" : "احسب السعرات"}</button>
@@ -703,7 +779,8 @@ function foodLogHTML() {
   }
   if ((store.queue || []).length) h += `<section class="card"><b>مستنية النت (${store.queue.length})</b>${store.queue.map((q, i) => `<div class="meal">${q.thumb ? `<img src="${q.thumb}" alt="">` : ""}<div class="mbody"><span>${esc(q.note || "صورة")}</span>${q.err ? `<small class="err">${esc(q.err)}</small>` : ""}</div><button class="link danger" data-act="qdel" data-i="${i}">امسح</button></div>`).join("")}
     <button class="btn soft" data-act="qretry">جرّب دلوقتي</button></section>`;
-  if (meals.length) h += `<section class="card"><b>وجبات النهارده</b>${meals.map((m, i) => { const t = mealTotals(m.items), d = new Date(m.t); return `<div class="meal">
+  if (!meals.length && k !== todayKey()) h += `<section class="card"><p class="muted small">مفيش أكل متسجل في اليوم ده.</p></section>`;
+  if (meals.length) h += `<section class="card"><b>وجبات ${esc(dayLabel(k))}</b>${meals.map((m, i) => { const t = mealTotals(m.items), d = new Date(m.t); return `<div class="meal">
       ${m.thumb ? `<img src="${m.thumb}" alt="">` : ""}
       <div class="mbody"><span><b>${r0(t.kcal)}</b> سعر • <b>${r0(t.protein)}</b> جم بروتين <small class="inline">${pad(d.getHours())}:${pad(d.getMinutes())}</small></span><small>${esc(m.items.map(x => x.name).join("، "))}</small>${m.auto && m.advice ? `<small>${esc(m.advice)}</small>` : ""}</div>
       <div class="mact">${m.quick ? "" : `<button class="link" data-act="medit" data-i="${i}">عدّل</button>`}<button class="link danger" data-act="mdel" data-i="${i}">امسح</button></div>
@@ -713,6 +790,7 @@ function foodLogHTML() {
 function updateDraftDom() {
   const dr = store.draft; if (!dr) return;
   dr.items.forEach((it, i) => { const el = $("#dn-" + i); if (el) el.textContent = `${r0(it.kcal)} سعر • ${r0(it.protein)} بروتين • ${r0(it.fat)} دهون • ${r0(it.carbs)} نشويات`; });
+  dr.items.forEach((it, i) => { if (!ui.open["de-" + i]) return; ["kcal", "protein", "fat", "carbs"].forEach(f => { const inp = document.querySelector(`[data-act="dmac"][data-i="${i}"][data-f="${f}"]`); if (inp && document.activeElement !== inp) inp.value = r0(it[f]); }); });
   const t = mealTotals(dr.items), el = $("#dtotal"); if (el) el.innerHTML = `الإجمالي: <b>${r0(t.kcal)}</b> سعر • <b>${r0(t.protein)}</b> جم بروتين`;
 }
 

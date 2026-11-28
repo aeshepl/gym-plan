@@ -241,6 +241,35 @@ nav.tabbar button.on { color: var(--accent); }
 .mbody { flex: 1; min-width: 0; font-size: 14.5px; }
 .mact { display: grid; gap: 6px; flex: none; }
 small.inline { display: inline; margin-inline-start: 6px; }
+.ex-head .risk { margin-inline-start: auto; }
+.risk { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 99px; padding: 5px 10px; font-size: 12.5px; font-weight: 700; }
+.risk svg { width: 14px; height: 14px; }
+.risk.high { background: var(--danger-soft); color: var(--danger); }
+.risk.med { background: var(--warn-soft); color: var(--warn); }
+.risk-box { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; display: grid; gap: 8px; justify-items: start; }
+.risk-box p { margin: 0; }
+.risk-box.high { background: var(--danger-soft); }
+.risk-box.med { background: var(--warn-soft); }
+.risk-box.swapped { background: var(--surface2); padding: 8px 12px; }
+.risk-box .btn { min-height: 40px; font-size: 14px; }
+.alt-of { color: var(--ok); font-weight: 600; margin-top: 2px; }
+.cycle p { margin: 0 0 8px; font-size: 14.5px; }
+.cycle p:last-child { margin: 8px 0 0; }
+.datenav { display: flex; gap: 8px; align-items: stretch; margin: 12px 0 4px; }
+.datenav > * { flex: 1; }
+.datenav .btn { font-size: 13.5px; padding: 8px; }
+.dpick { position: relative; display: grid; place-items: center; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 44px; }
+.dpick small { font-size: 11px; }
+.dpick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+.dname { flex: 1; min-width: 0; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); padding: 6px 10px; font-size: 16px; font-weight: 600; color: var(--text); }
+.ditem .row-between { gap: 10px; }
+.dnums { flex-wrap: wrap; }
+.dnums span { flex: 1; min-width: 140px; }
+.dmacros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.dmacros label { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
+.dmacros input { width: 100%; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); padding: 6px; font-size: 16px; text-align: center; color: var(--text); direction: ltr; }
+.btn.wide { width: 100%; margin-top: 8px; }
+.draft > .btn.soft { margin-top: 10px; width: 100%; }
 #toast { position: fixed; top: calc(env(safe-area-inset-top) + 60px); left: 50%; transform: translate(-50%, -20px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; opacity: 0; transition: .25s; z-index: 30; pointer-events: none; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 #a2hs { max-width: 560px; margin: 10px auto 0; padding: 0 16px; }
