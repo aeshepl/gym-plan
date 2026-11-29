@@ -32,10 +32,24 @@ const inPhase3 = k => k >= PHASE3_START;
 const daysBetween = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
 const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
 // دورة جيمياوي: يوم متأجّل (skip) بيبقى راحة زيادة، والدورة بتكمّل من مكانها بعده
+const restDays = () => store.restDays || DEFAULT_REST_DAYS;
+const isRestDay = k => restDays().includes(parseKey(k).getDay());
+// رقم التمرين في السلسلة (Push A=0 … Legs B=5) لأي يوم تمرين، بيتحسب من نقطة البداية
+function seqIndex(k) {
+  const an = store.cycleAnchor || { date: PHASE3_START, index: 0 };
+  let n = an.index; for (let d = an.date; d < k; d = addDays(d, 1)) if (!isRestDay(d) && !store.skips.includes(d)) n++;
+  return n;
+}
 function cycleSession(k) {
-  if (store.skips.includes(k)) return "rest";
-  const n = daysBetween(PHASE3_START, k) - store.skips.filter(s => s >= PHASE3_START && s < k).length;
-  return CYCLE[((n % CYCLE.length) + CYCLE.length) % CYCLE.length];
+  if (store.skips.includes(k) || isRestDay(k)) return "rest";
+  return SEQ[seqIndex(k) % SEQ.length];
+}
+// تغيير أيام الراحة: نثبّت الأيام اللي فاتت ونكمّل السلسلة من النهارده من غير ما تنط
+function setRestDays(days) {
+  const t = todayKey();
+  for (let d = PHASE3_START; d < t; d = addDays(d, 1)) { const r = day(d); if (!r.session) r.session = scheduledFor(d); }
+  store.cycleAnchor = { date: t, index: seqIndex(t) };
+  store.restDays = days; save();
 }
 const scheduledFor = k => inPhase3(k) ? cycleSession(k) : (inPhase2(k) ? SCHEDULE2 : SCHEDULE)[parseKey(k).getDay()];
 const phaseWeek = k => inPhase2(k) && !inPhase3(k) ? Math.floor((parseKey(k) - parseKey(PHASE2_START)) / 864e5 / 7) + 1 : 0;
@@ -102,7 +116,7 @@ function viewDay() {
     </div>
     <label class="swap">بدّل تمرين اليوم:
       <select data-act="swap">
-        ${(inPhase3(k) ? [...new Set([...CYCLE, "cardioCore"])] : Object.keys(SESSIONS).filter(s => !SESSIONS[s].phase || SESSIONS[s].phase === (inPhase2(k) ? 2 : 1))).map(s => `<option value="${s}" ${s === sk ? "selected" : ""}>${esc(SESSIONS[s].title)} — ${esc(SESSIONS[s].sub.split(" • ")[0])}</option>`).join("")}
+        ${(inPhase3(k) ? [...SEQ, "rest", "cardioCore"] : Object.keys(SESSIONS).filter(s => !SESSIONS[s].phase || SESSIONS[s].phase === (inPhase2(k) ? 2 : 1))).map(s => `<option value="${s}" ${s === sk ? "selected" : ""}>${esc(SESSIONS[s].title)} — ${esc(SESSIONS[s].sub.split(" • ")[0])}</option>`).join("")}
       </select>
     </label>
   </section>
@@ -127,16 +141,18 @@ function viewDay() {
 function cycleCard(k) {
   if (!inPhase3(k) || k !== todayKey()) return "";
   const rec = store.days[k] || {}, y = addDays(k, -1), title = s => SESSIONS[s].title;
-  const next = [1, 2, 3].map(i => SESSIONS[sessionFor(addDays(k, i))].title).join(" ← ");
+  const next = [1, 2, 3].map(i => `<bdi>${esc(SESSIONS[sessionFor(addDays(k, i))].title)}</bdi>`).join(" ← ");
   let h = "";
   if (store.skips.includes(k)) {
     h = `<p>النهارده اتأجّل وبقى راحة، والتمرين اللي كان عليه بقى بكرة.</p><button class="link" data-act="unskip" data-k="${k}">إلغاء التأجيل</button>`;
   } else {
     const missed = inPhase3(y) && !store.skips.includes(y) && cycleSession(y) !== "rest" && !(store.days[y] && store.days[y].done) && !hasSets(y) && !rec.done && !hasSets(k) && !rec.session;
-    if (missed) h = `<p>تمرين امبارح (<b>${esc(title(cycleSession(y)))}</b>) متعملش. تعمله النهارده عشان الدورة متتنطش؟</p><button class="btn soft" data-act="skip" data-k="${y}">أيوه، اعمل ${esc(title(cycleSession(y)))} النهارده</button>`;
+    if (missed) h = isRestDay(k)
+      ? `<p>تمرين امبارح (<b>${esc(title(cycleSession(y)))}</b>) متعملش. النهارده راحة، فنزحّله لأول يوم تمرين؟</p><button class="btn soft" data-act="skip" data-k="${y}">أيوه، زحّله</button>`
+      : `<p>تمرين امبارح (<b>${esc(title(cycleSession(y)))}</b>) متعملش. تعمله النهارده عشان الدورة متتنطش؟</p><button class="btn soft" data-act="skip" data-k="${y}">أيوه، اعمل ${esc(title(cycleSession(y)))} النهارده</button>`;
     else if (sessionFor(k) !== "rest" && !rec.done && !hasSets(k)) h = `<button class="link" data-act="skip" data-k="${k}">مش هتمرن النهارده؟ أجّل التمرين لبكرة</button>`;
   }
-  return `<section class="card cycle">${h}<p class="muted small">الجاي: ${esc(next)}</p></section>`;
+  return `<section class="card cycle">${h}<p class="muted small">الجاي: ${next}</p></section>`;
 }
 
 function safetyCard() {
@@ -226,7 +242,7 @@ function itemHTML(it, k, n) {
   return `<section class="card ex ${allDone ? "done" : ""}" id="ex-${it.key}">
     <div class="ex-head">
       <span class="num">${n}</span>
-      <div class="ex-name"><b dir="ltr">${esc(e.en)}</b><span>${esc(e.ar)}${it.side ? ` • <em>${esc(it.side)}</em>` : ""}</span>${swapped ? `<small class="alt-of">بديل آمن لـ <span dir="ltr">${esc(orig.en)}</span></small>` : ""}</div>
+      <div class="ex-name"><b dir="ltr">${esc(e.en)}</b><span>${esc(e.ar)}${it.side ? ` • <em>${esc(it.side)}</em>` : ""}${it.extra ? ` <span class="tag-extra">إضافي</span>` : ""}</span>${swapped ? `<small class="alt-of">بديل آمن لـ <span dir="ltr">${esc(orig.en)}</span></small>` : ""}</div>
       ${risk ? `<button class="risk ${risk.level}" data-act="toggle" data-id="r-${it.key}">${ICON.warn}${risk.level === "high" ? "ريسك" : "ريسك بسيط"}</button>` : ""}
     </div>
     ${(ui.open["r-" + it.key] || (risk && risk.level === "high" && !swapped && ui.open["i-" + it.key])) ? riskBox(risk, oRisk, swapped, slotKey) : (swapped ? `<div class="risk-box swapped"><button class="link" data-act="useOrig" data-key="${slotKey}">رجّع التمرين الأصلي (${esc(orig.ar)})</button></div>` : "")}
@@ -251,26 +267,108 @@ function waterMini(k) {
   </section>`;
 }
 
+const DAY_SHORT = ["ح", "ن", "ث", "ر", "خ", "ج", "س"];
+// إحصائيات يوم واحد للداشبورد
+function dayStats(k) {
+  const r = store.days[k] || {}, sess = sessionFor(k), training = sess !== "rest";
+  let sets = 0, vol = 0;
+  for (const arr of Object.values(r.sets || {})) for (const s of arr) if (s && s.d) { sets++; vol += (parseFloat(s.w) || 0) * (parseFloat(s.r) || 0); }
+  const meals = (r.meals || []).length, t = dayTotals(k);
+  return { k, sess, training, done: !!r.done || sets > 0, sets, vol, meals, kcal: meals ? t.kcal : null, protein: meals ? t.protein : null,
+    water: (r.water || 0) * 0.25, supps: r.supps || {}, physio: store.physio.length ? store.physio.every((_, i) => (r.physio || {})[i]) : null };
+}
+// أعلى وزن لكل تمرين: الأسبوع ده مقابل كل اللي قبله
+function weekPRs(ws, we) {
+  const best = {}, before = {};
+  for (const [k, r] of Object.entries(store.days)) for (const [key, arr] of Object.entries(r.sets || {})) {
+    const m = Math.max(0, ...arr.filter(s => s && s.d).map(s => parseFloat(s.w) || 0)); if (!m) continue;
+    if (k >= ws && k <= we) best[key] = Math.max(best[key] || 0, m); else if (k < ws) before[key] = Math.max(before[key] || 0, m);
+  }
+  return Object.keys(best).filter(key => before[key] && best[key] > before[key]).map(key => ({ key, from: before[key], to: best[key] }));
+}
+const exName = key => { const base = key.replace("__alt", ""); const ex = EX[base] || EX[(Object.values(SESSIONS).flatMap(s => s.blocks.flatMap(b => b.items)).find(i => i.key === base) || {}).ex]; return ex ? ex.ar : key; };
+const fmt = v => Math.round(v).toLocaleString("en-US");
+// عمود لكل يوم (السبت على اليمين)، وخط للهدف. دوس على العمود يظهر رقمه
+function dayBars(id, stats, field, target, unit) {
+  const W = 340, H = 150, T = 20, B = 22, bw = W / 7, barW = 26, vals = stats.map(s => s[field]);
+  const max = Math.max(target * 1.2, ...vals.filter(v => v != null));
+  const y = v => T + (H - T - B) * (1 - v / max), sel = (ui.sel || {})[id];
+  let g = `<line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" class="axis-line"/>`;
+  g += `<line x1="0" x2="${W}" y1="${y(target)}" y2="${y(target)}" class="target-line"/><text x="4" y="${y(target) - 5}" class="tgt">الهدف ${fmt(target)}</text>`;
+  stats.forEach((s, i) => {
+    const cx = W - bw * (i + 0.5), v = s[field];
+    g += `<text x="${cx}" y="${H - 6}" class="dlabel ${s.k === todayKey() ? "today" : ""}" text-anchor="middle">${DAY_SHORT[parseKey(s.k).getDay()]}</text>`;
+    if (v == null) return;
+    const top = y(v), h = H - B - top, x = cx - barW / 2, rr = Math.min(4, h);
+    g += `<path d="M${x},${H - B} V${top + rr} Q${x},${top} ${x + rr},${top} H${x + barW - rr} Q${x + barW},${top} ${x + barW},${top + rr} V${H - B} Z" class="bar ${sel === i ? "sel" : ""}"/>`;
+    if (sel === i) g += `<text x="${cx}" y="${top - 6}" text-anchor="middle" class="vlabel">${fmt(v)}</text>`;
+    g += `<rect x="${cx - bw / 2}" y="0" width="${bw}" height="${H}" fill="transparent" data-act="sel" data-c="${id}" data-i="${i}" style="cursor:pointer"><title>${fmt(v)} ${unit}</title></rect>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart bars" role="img" aria-label="${field} لكل يوم">${g}</svg>`;
+}
+
 function viewWeek() {
   const ws = weekStart(new Date()); ws.setDate(ws.getDate() + 7 * (ui.weekOff || 0));
   const we = new Date(ws); we.setDate(ws.getDate() + 6);
-  let h = `<section class="hero compact"><h1>${ui.weekOff ? "أسبوع " + short(ws) + " – " + short(we) : "الأسبوع"}</h1><p class="sub">${phaseLabel(keyOf(ui.weekOff ? ws : new Date()))} • من السبت ${short(ws)}</p></section>
-  <div class="datenav"><button class="btn soft" data-act="wk" data-d="-1">الأسبوع اللي فات</button>${ui.weekOff ? `<button class="btn soft" data-act="wk" data-d="0">الأسبوع ده</button>` : ""}<button class="btn soft" data-act="wk" data-d="1">اللي بعده</button></div>`;
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(ws); d.setDate(ws.getDate() + i);
-    const k = keyOf(d), s = SESSIONS[sessionFor(k)], rec = store.days[k];
-    h += `<button class="day-row ${k === todayKey() ? "today" : ""} ${rec && rec.done ? "done" : ""}" data-act="openDay" data-k="${k}">
+  const wsk = keyOf(ws), wek = keyOf(we), today = todayKey();
+  const stats = Array.from({ length: 7 }, (_, i) => dayStats(addDays(wsk, i)));
+  const past = stats.filter(s => s.k <= today);
+  const planned = stats.filter(s => s.training).length, done = stats.filter(s => s.training && s.done).length;
+  const sets = stats.reduce((a, s) => a + s.sets, 0), vol = stats.reduce((a, s) => a + s.vol, 0);
+  const closed = stats.filter(s => s.k < today), fed = closed.filter(s => s.meals), avg = f => fed.length ? fed.reduce((a, s) => a + s[f], 0) / fed.length : null;
+  const T = AI.targets, kcal = avg("kcal"), prot = avg("protein");
+  const watered = closed.filter(s => s.water > 0), water = watered.length ? watered.reduce((a, s) => a + s.water, 0) / watered.length : null;
+  const wAvg = (a, b) => { const v = store.body.filter(e => e.w && e.d >= a && e.d <= b).map(e => +e.w); return v.length ? v.reduce((x, y) => x + y) / v.length : null; };
+  const wNow = wAvg(wsk, wek), wPrev = wAvg(addDays(wsk, -7), addDays(wsk, -1));
+  const prs = weekPRs(wsk, wek);
+  const tile = (v, u, l) => `<div class="target"><b>${v}</b><span>${u}</span><small>${l}</small></div>`;
+  let h = `<section class="hero compact"><h1>${ui.weekOff ? "أسبوع " + short(ws) + " – " + short(we) : "الأسبوع"}</h1><p class="sub">${phaseLabel(ui.weekOff ? wsk : today)} • من السبت ${short(ws)}</p></section>
+  <div class="datenav"><button class="btn soft" data-act="wk" data-d="-1">الأسبوع اللي فات</button>${ui.weekOff ? `<button class="btn soft" data-act="wk" data-d="0">الأسبوع ده</button>` : ""}<button class="btn soft" data-act="wk" data-d="1">اللي بعده</button></div>
+  <div class="targets three">
+    ${tile(`${done}/${planned}`, "تمرين", "اتعمل")}
+    ${tile(fmt(sets), "مجموعة", vol >= 10000 ? `حجم ${(vol / 1000).toFixed(1)} طن` : `حجم ${fmt(vol)} كجم`)}
+    ${tile(prs.length, "تمرين", "وزنه زاد")}
+    ${tile(kcal == null ? "—" : fmt(kcal), "سعر", "متوسط اليوم")}
+    ${tile(prot == null ? "—" : fmt(prot), "جم", "بروتين/يوم")}
+    ${tile(water == null ? "—" : water.toFixed(1), "لتر", "مية/يوم")}
+  </div>
+  <p class="muted small center">المتوسطات من الأيام اللي خلصت بس (من غير النهارده)${fed.length ? ` • ${fed.length} ${fed.length === 1 ? "يوم" : "أيام"} متسجل فيها أكل` : ""}</p>
+  <div hidden>
+  </div>
+  ${wNow != null ? `<p class="why">الوزن: متوسط الأسبوع <b>${wNow.toFixed(1)}</b> كجم${wPrev != null ? ` (${wNow - wPrev > 0 ? "+" : ""}${(wNow - wPrev).toFixed(1)} عن اللي قبله)` : ""}</p>` : ""}
+  <section class="card"><div class="row-between"><b>السعرات كل يوم</b><span class="muted small">دوس على العمود</span></div>${dayBars("kcal", stats, "kcal", T.kcal, "سعر")}</section>
+  <section class="card"><div class="row-between"><b>البروتين كل يوم</b><span class="muted small">جم</span></div>${dayBars("protein", stats, "protein", T.protMin, "جم")}</section>
+  <section class="card"><b>الالتزام</b>
+    <div class="habits">
+      <span></span>${stats.map(s => `<span class="hd ${s.k === today ? "today" : ""}">${DAY_SHORT[parseKey(s.k).getDay()]}</span>`).join("")}
+      ${[
+        ["تمرين", s => s.training ? (s.done ? 1 : s.k < today ? 0 : null) : "r"],
+        ["بروتين", s => s.meals ? (s.protein >= T.protMin ? 1 : 0) : (s.k < today ? 0 : null)],
+        ["سعرات", s => s.meals ? (s.kcal <= T.kcalMax * 1.03 ? 1 : 0) : (s.k < today ? 0 : null)],
+        ["مية 3 لتر", s => s.water >= 3 ? 1 : (s.k < today ? 0 : null)],
+        ["كرياتين", s => s.supps.creatine ? 1 : (s.k < today ? 0 : null)],
+        ...(store.physio.length ? [["فيزيو", s => s.physio ? 1 : (s.k < today ? 0 : null)]] : [])
+      ].map(([l, f]) => `<span class="hl">${l}</span>` + stats.map(s => { let v = s.k > today ? null : f(s); if (s.k === today && v === 0) v = null; return `<span class="hc ${v === 1 ? "ok" : v === 0 ? "miss" : v === "r" ? "rest" : ""}">${v === 1 ? "✓" : v === 0 ? "✕" : v === "r" ? "–" : ""}</span>`; }).join("")).join("")}
+    </div>
+    <p class="muted small">✓ اتعمل • ✕ متعملش • – راحة</p>
+  </section>
+  ${prs.length ? `<section class="card"><b>أوزان زادت الأسبوع ده</b>${prs.slice(0, 8).map(p => `<div class="tl"><b>${esc(exName(p.key))}</b><span dir="ltr">${p.from} → ${p.to} kg</span></div>`).join("")}</section>` : ""}
+  <h2 class="block-title">الأيام</h2>`;
+  for (const s of stats) {
+    const d = parseKey(s.k), S = SESSIONS[s.sess], rec = store.days[s.k];
+    const info = [s.sets ? `${s.sets} مجموعة` : "", s.meals ? `${fmt(s.kcal)} سعر • ${fmt(s.protein)} بروتين` : ""].filter(Boolean).join(" • ");
+    h += `<button class="day-row ${s.k === today ? "today" : ""} ${rec && rec.done ? "done" : ""}" data-act="openDay" data-k="${s.k}">
       <span class="day-name">${DAY_NAMES[d.getDay()]}<small>${short(d)}</small></span>
-      <span class="day-sess"><b>${esc(s.title)}${store.skips.includes(k) ? " (تأجيل)" : ""}</b><small>${esc(s.sub)}</small></span>
-      <span class="day-st">${rec && rec.done ? ICON.check : k === todayKey() ? "النهارده" : ""}</span>
+      <span class="day-sess"><b>${esc(S.title)}${store.skips.includes(s.k) ? " (تأجيل)" : ""}</b><small>${esc(info || S.sub)}</small></span>
+      <span class="day-st">${rec && rec.done ? ICON.check : s.k === today ? "النهارده" : ""}</span>
     </button>`;
   }
   h += `<section class="card"><b>ليه كده؟</b>
     <ul class="rules">
-      <li>برنامج جيمياوي: Push ثم Pull ثم Legs ثم راحة، وبعدين نسخة B من التلاتة وراحة، وبيتكرر. مش مربوط بأيام الأسبوع.</li>
+      <li>برنامج جيمياوي: ${SEQ.map(s => `<bdi>${SESSIONS[s].title}</bdi>`).join(" ← ")}، بتلف بالترتيب على ${7 - restDays().length} أيام تمرين في الأسبوع. أيام الراحة بتتغير من الإعدادات.</li>
+      <li>التمارين اللي عليها «إضافي» من البرنامج اللي فات (ساعد، بطن، جلوتس) واتوزعت على الأيام.</li>
       <li>فاتك يوم؟ التطبيق هيسألك تعمله النهارده عشان الدورة متتنطش. ومش هتمرن النهارده؟ دوس «أجّل لبكرة».</li>
       <li>التمارين اللي عليها «ريسك» دوس على العلامة تشوف السبب والبديل الآمن.</li>
-      <li>تقدر ترجع لأي أسبوع قديم من فوق وتفتح أي يوم وتشوف الأوزان اللي لعبتها.</li>
     </ul></section>`;
   return h;
 }
@@ -364,6 +462,11 @@ function viewSettings() {
     <p id="offline-status" class="muted small">بشوف الفيديوهات المتنزلة…</p>
     <button class="btn soft" data-act="downloadAll">نزّل كل الفيديوهات عشان تشتغل من غير نت</button>
   </section>
+  <section class="card">
+    <b>أيام الراحة</b>
+    <p class="muted small">التمارين الستة (${SEQ.map(s => `<bdi>${SESSIONS[s].title}</bdi>`).join(" ← ")}) بتلف بالترتيب على باقي الأيام. هتتمرن ${7 - restDays().length} أيام في الأسبوع.</p>
+    <div class="daypick">${WEEK_ORDER.map(g => `<button class="${restDays().includes(g) ? "on" : ""}" data-act="restday" data-g="${g}">${DAY_NAMES[g]}</button>`).join("")}</div>
+  </section>
   ${aiSettingsHTML()}
   ${Object.keys(GATES).length ? `<section class="card">
     <b>الفيزيو سمحلك؟</b>
@@ -404,6 +507,7 @@ document.addEventListener("click", async ev => {
   if (a === "finish") { const r = day(k); r.done = !r.done; if (r.done && !r.session) r.session = sessionFor(k); save(); rerender(); if (r.done) toast("عاش! 💪 اتسجّل"); return; }
   if (a === "set") {
     const r = day(k), key = el.dataset.key, i = +el.dataset.i;
+    if (inPhase3(k) && !r.session) r.session = sessionFor(k);
     r.sets[key] = r.sets[key] || [];
     const s = (r.sets[key][i] = r.sets[key][i] || {});
     // لو فاضي خد أرقام المرة اللي فاتت
@@ -437,6 +541,12 @@ document.addEventListener("click", async ev => {
   if (a === "wk") { ui.weekOff = el.dataset.d === "0" ? 0 : (ui.weekOff || 0) + +el.dataset.d; render(); return; }
   if (a === "skip") { if (!store.skips.includes(el.dataset.k)) store.skips.push(el.dataset.k); save(); rerender(); toast(el.dataset.k === todayKey() ? "اتأجّل لبكرة" : "تمام، اعمله النهارده"); return; }
   if (a === "unskip") { store.skips = store.skips.filter(s => s !== el.dataset.k); save(); rerender(); return; }
+  if (a === "restday") {
+    const g = +el.dataset.g, cur = restDays(), next = cur.includes(g) ? cur.filter(x => x !== g) : [...cur, g];
+    if (next.length < 1 || next.length > 3) { toast("اختار من يوم لـ 3 أيام راحة"); return; }
+    setRestDays(next.sort()); rerender(); toast(`تمام: ${7 - next.length} أيام تمرين في الأسبوع`); return;
+  }
+  if (a === "sel") { ui.sel = ui.sel || {}; ui.sel[el.dataset.c] = ui.sel[el.dataset.c] === +el.dataset.i ? -1 : +el.dataset.i; rerender(); return; }
   if (a === "useAlt") { store.swaps[el.dataset.key] = true; save(); rerender(); toast("اتبدّل بالبديل الآمن"); return; }
   if (a === "useOrig") { delete store.swaps[el.dataset.key]; save(); rerender(); return; }
   if (a === "ddel") { store.draft.items.splice(+el.dataset.i, 1); save(); rerender(); return; }
@@ -472,6 +582,7 @@ document.addEventListener("input", ev => {
   }
   if (el.dataset.act === "input") {
     const r = day(ui.date), key = el.dataset.key, i = +el.dataset.i;
+    if (inPhase3(ui.date) && !r.session) r.session = sessionFor(ui.date);
     r.sets[key] = r.sets[key] || [];
     const s = (r.sets[key][i] = r.sets[key][i] || {});
     s[el.dataset.f] = el.value.replace(",", ".");
@@ -501,9 +612,12 @@ const timer = { end: 0, total: 0, id: 0 };
 let actx;
 let wakeLock = null;
 async function keepAwake() { try { if ("wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch (e) {} }
+// iOS بيوقف المزيكا لو الصفحة فتحت صوت. "ambient" بيخلّي الصوت يتخلط مع المزيكا من غير ما يوقفها؛
+// ولو الموبايل مش بيدعمها، منفتحش صوت خالص ونكتفي بالتنبيه على الشاشة.
+const canMixAudio = () => { try { if (navigator.audioSession) { navigator.audioSession.type = "ambient"; return true; } } catch (e) {} return false; };
 function startTimer(sec, name) {
   keepAwake();
-  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+  if (canMixAudio()) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} }
   timer.end = Date.now() + sec * 1000; timer.total = sec;
   $("#timer-name").textContent = "راحة • " + name;
   $("#timer").classList.add("show");
@@ -513,11 +627,12 @@ function tick() {
   const left = Math.max(0, (timer.end - Date.now()) / 1000);
   $("#timer-left").textContent = fmtTime(Math.ceil(left));
   $("#timer-bar").style.width = (100 - left / timer.total * 100) + "%";
-  if (left <= 0) { beep(); stopTimer(); toast("يلا المجموعة الجاية"); }
+  if (left <= 0) { beep(); setTimeout(stopTimer, 900); clearInterval(timer.id); toast("يلا المجموعة الجاية"); }
 }
 function stopTimer() { clearInterval(timer.id); $("#timer").classList.remove("show"); }
 function beep() {
-  try {
+  const t = $("#timer"); t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 900);
+  if (actx) try {
     const now = actx.currentTime;
     [0, 0.25, 0.5].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.25, now + t); g.gain.exponentialRampToValueAtTime(0.001, now + t + 0.18); o.connect(g).connect(actx.destination); o.start(now + t); o.stop(now + t + 0.2); });
   } catch (e) {}
@@ -556,7 +671,7 @@ async function openVideo(exId) {
   msg.textContent = "بيحمّل…";
   try {
     if (!blobCache[e.video]) {
-      const res = await fetch(`v/${e.video}.bin`);
+      const res = await fetch(`v2/${e.video}.bin`);
       if (!res.ok) throw new Error("net");
       const pt = await decrypt(await ensureKey(), await res.arrayBuffer());
       blobCache[e.video] = URL.createObjectURL(new Blob([pt], { type: "video/mp4" }));
@@ -573,7 +688,7 @@ async function offlineStatus() {
   if (!("caches" in window)) return;
   const el = $("#offline-status");
   const c = await caches.open("gym-videos");
-  let n = 0; for (const v of VIDEOS) if (await c.match(new URL(`v/${v}.bin`, location.href).href)) n++;
+  let n = 0; for (const v of VIDEOS) if (await c.match(new URL(`v2/${v}.bin`, location.href).href)) n++;
   const chip = $("#net-chip"); chip.hidden = n !== VIDEOS.length; chip.classList.toggle("ready", n === VIDEOS.length);
   if (el) el.textContent = n === VIDEOS.length ? `✓ كل الفيديوهات متنزلة (${n}) وشغالة من غير نت` : `متنزل ${n} من ${VIDEOS.length} فيديو`;
 
@@ -584,10 +699,10 @@ async function downloadAll() {
   if (downloading || !("caches" in window)) return; downloading = true;
   const c = await caches.open("gym-videos"); let i = 0;
   // امسح الفيديوهات القديمة اللي اتشالت من البرنامج
-  const keep = new Set(VIDEOS.map(v => new URL(`v/${v}.bin`, location.href).href));
+  const keep = new Set(VIDEOS.map(v => new URL(`v2/${v}.bin`, location.href).href));
   for (const req of await c.keys()) if (!keep.has(req.url)) await c.delete(req);
   for (const v of VIDEOS) {
-    const url = new URL(`v/${v}.bin`, location.href).href;
+    const url = new URL(`v2/${v}.bin`, location.href).href;
     if (!(await c.match(url))) { try { const r = await fetch(url, { cache: "reload" }); if (r.ok) await c.put(url, r.clone()); } catch (e) {} }
     i++; const el = $("#offline-status"); if (el) el.textContent = `بينزّل… ${i}/${VIDEOS.length}`;
   }

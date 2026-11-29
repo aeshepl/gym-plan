@@ -414,7 +414,8 @@ const SESSIONS = {
         { kind: "lift", key: "flat-db-press", ex: "flat-db-press", sets: 3, reps: "10–12", rest: 120 },
         { kind: "lift", key: "chest-press", ex: "chest-press", sets: 3, reps: "10–12", rest: 120 },
         { kind: "lift", key: "db-lateral", ex: "db-lateral", sets: 3, reps: "10–12", rest: 90 },
-        { kind: "lift", key: "pushdown", ex: "pushdown", sets: 3, reps: "10–12", rest: 90 }
+        { kind: "lift", key: "pushdown", ex: "pushdown", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "reverse-crunch", ex: "reverse-crunch", sets: 3, reps: "12–15", rest: 60, extra: true }
       ]},
       { title: "كارديو", items: [TREADMILL] },
       { title: "استريتش", items: [STRETCH_ARMS] }
@@ -431,7 +432,10 @@ const SESSIONS = {
         { kind: "lift", key: "reverse-fly", ex: "reverse-fly", sets: 3, reps: "10–12", rest: 90 },
         { kind: "lift", key: "db-curl", ex: "db-curl", sets: 3, reps: "10–12", rest: 90 },
         { kind: "lift", key: "preacher-curl", ex: "preacher-curl", sets: 3, reps: "10–12", rest: 90 },
-        { kind: "lift", key: "cable-wrist-curl", ex: "cable-wrist-curl", sets: 3, reps: "10–12", rest: 60 }
+        { kind: "lift", key: "cable-wrist-curl", ex: "cable-wrist-curl", sets: 3, reps: "10–12", rest: 60 },
+        { kind: "lift", key: "hammer-curl", ex: "hammer-curl", sets: 2, reps: "10–12", rest: 60, extra: true },
+        { kind: "lift", key: "reverse-wrist-curl", ex: "reverse-wrist-curl", sets: 2, reps: "15–20", rest: 45, extra: true },
+        { kind: "lift", key: "gripper", ex: "gripper", sets: 2, reps: "لآخر عدة نضيفة", rest: 45, extra: true }
       ]},
       { title: "كارديو", items: [TREADMILL] },
       { title: "استريتش", items: [STRETCH_ARMS] }
@@ -447,6 +451,7 @@ const SESSIONS = {
         { kind: "lift", key: "prone-leg-curl", ex: "prone-leg-curl", sets: 3, reps: "10–12", rest: 90 },
         { kind: "lift", key: "abduction", ex: "abduction", sets: 3, reps: "10–12", rest: 90 },
         { kind: "lift", key: "leg-press-q", ex: "leg-press", sets: 3, reps: "12–15", rest: 150 },
+        { kind: "lift", key: "hip-thrust", ex: "hip-thrust", sets: 3, reps: "10–12", rest: 120, extra: true },
         { kind: "lift", key: "seated-calf", ex: "seated-calf", sets: 3, reps: "10–12", rest: 60 },
         { kind: "lift", key: "sit-ups", ex: "sit-ups", sets: 2, reps: "12–15", rest: 60 }
       ]},
@@ -465,7 +470,8 @@ const SESSIONS = {
         { kind: "lift", key: "pushdown", ex: "pushdown", sets: 3, reps: "10–12", rest: 90 },
         { kind: "lift", key: "cable-lateral", ex: "cable-lateral", side: "كل دراع لوحده", sets: 3, reps: "10–12", rest: 60 },
         { kind: "lift", key: "db-shoulder-press", ex: "db-shoulder-press", sets: 3, reps: "10–12", rest: 120 },
-        { kind: "lift", key: "cable-overhead-tri", ex: "cable-overhead-tri", sets: 3, reps: "10–12", rest: 90 }
+        { kind: "lift", key: "cable-overhead-tri", ex: "cable-overhead-tri", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "dead-bug", ex: "dead-bug", sets: 3, reps: "10 لكل رجل", rest: 45, extra: true }
       ]},
       { title: "كارديو", items: [TREADMILL] },
       { title: "استريتش", items: [STRETCH_ARMS] }
@@ -482,7 +488,10 @@ const SESSIONS = {
         { kind: "lift", key: "reverse-fly", ex: "reverse-fly", sets: 3, reps: "10–12", rest: 90 },
         { kind: "lift", key: "incline-db-curl", ex: "incline-db-curl", sets: 3, reps: "10–12", rest: 90 },
         { kind: "lift", key: "ez-cable-curl", ex: "ez-cable-curl", sets: 3, reps: "10–12", rest: 90 },
-        { kind: "lift", key: "shrugs", ex: "shrugs", sets: 3, reps: "10–12", rest: 90 }
+        { kind: "lift", key: "shrugs", ex: "shrugs", sets: 3, reps: "10–12", rest: 90 },
+        { kind: "lift", key: "wrist-curl-seated", ex: "wrist-curl-seated", sets: 2, reps: "15–20", rest: 45, extra: true },
+        { kind: "lift", key: "pro-supination", ex: "pro-supination", sets: 2, reps: "12–15 لكل ناحية", rest: 45, extra: true },
+        { kind: "lift", key: "gripper", ex: "gripper", sets: 2, reps: "لآخر عدة نضيفة", rest: 45, extra: true }
       ]},
       { title: "كارديو", items: [TREADMILL] },
       { title: "استريتش", items: [STRETCH_ARMS] }
@@ -497,6 +506,7 @@ const SESSIONS = {
         { kind: "lift", key: "rdl", ex: "rdl", sets: 4, reps: "10–12", rest: 120 },
         { kind: "lift", key: "prone-leg-curl", ex: "prone-leg-curl", sets: 4, reps: "10–12", rest: 90 },
         { kind: "lift", key: "leg-press-g", ex: "leg-press", sets: 3, reps: "10–12", rest: 150 },
+        { kind: "lift", key: "belt-squat", ex: "belt-squat", sets: 2, reps: "10–12", rest: 120, extra: true },
         { kind: "lift", key: "seated-calf", ex: "seated-calf", sets: 3, reps: "10–12", rest: 60 },
         { kind: "lift", key: "adduction", ex: "adduction", sets: 3, reps: "12–15", rest: 90 },
         { kind: "lift", key: "sit-ups", ex: "sit-ups", sets: 2, reps: "12–15", rest: 60 }
@@ -540,6 +550,9 @@ const GATES = {};
 // المرحلة 3: برنامج جيمياوي، دورة Push • Pull • Legs • راحة بتتكرر (مش مربوطة بأيام الأسبوع)
 const PHASE3_START = "2026-11-28";
 const CYCLE = ["pushA", "pullA", "legsA3", "rest", "pushB", "pullB", "legsB3", "rest"];
+// 5 أيام تمرين في الأسبوع: التمارين الستة بتلف بالترتيب على أيام التمرين، ويومين راحة ثابتين (بيتغيروا من الإعدادات)
+const SEQ = ["pushA", "pullA", "legsA3", "pushB", "pullB", "legsB3"];
+const DEFAULT_REST_DAYS = [2, 5]; // التلات والجمعة
 const DAY_NAMES = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
 const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];
 
